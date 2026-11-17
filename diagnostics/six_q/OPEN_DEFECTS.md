@@ -132,3 +132,10 @@ These are post-hoc observations. No AN-1 rule is changed; a fix would be a rule 
 | D27 | **Fixed:** "Can't be priced on today's cash" when strict owner cash is not positive; two pages republished |
 | D28 | **Fixed** (WL1-AM-4): an FY0 basis is stale only when a 10-Q followed it. INTU is a near miss |
 | D30 | **Fixed:** `sixq_fetch._count` includes the private log |
+
+## NOW underwriting (2026-11-17)
+
+| # | Defect | Status |
+|---|---|---|
+| D32 | **Debt counts commercial paper twice** when it is tagged both as `ShortTermBorrowings` and as `CommercialPaper` (SQ-3's Q4 adds both). ServiceNow at 2026-09-30: the balance sheet shows "Short-term debt, net" $2,086M and "Long-term debt, net" $5,438M ($7,524M in total). The screen took $9,624M, adding the $2,100M commercial-paper face value again. Net debt is about **$2.9B**, not $5.0B. The verdict is unaffected (debt feeds only the Q4 label). | **Open: owner decision** (the debt rule changes the Q4 label). Proposed fix: when both are tagged at the same date and within 2% of each other, count them once. The NOW page carries a hand-added correction |
+| D33 | `prenote.py`'s "every gate passes at or below" uses S2 only and leaves out the D6 prepayment gate, which UW-B's `survives_stress` includes. ServiceNow: S2 level $32.23, but with D6 every gate passes only at or below **$21.06**. For NVDA, D6 did not bind, so its note is unaffected | **Open, small.** Fix: take the minimum over the lopsided, S2 and D6 levels (makes the note match UW-B's own definition) |

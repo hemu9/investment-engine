@@ -443,6 +443,19 @@
    "commit": null,
    "page": null
   },
+  "NOW": {
+   "ticker": "NOW",
+   "name": "ServiceNow, Inc.",
+   "date": "2026-11-17",
+   "pass": "UW-B page builder",
+   "verdict": "Not lopsided",
+   "summary": "Price $99.37 (2026-11-16); 42.7\u00d7 owner cash; bear/base/bull \u22129.5%/+1.9%/+8.0%; type DEFAULT VM-D +1.9%",
+   "record": "diagnostics/six_q/uwb/runs/NOW_2026-11-17.json",
+   "commit": null,
+   "page": "https://claude.ai/artifact/SQaxE12qZeL96G61ugLNx7",
+   "auto": true,
+   "superseded": null
+  },
   "BIDU": {
    "ticker": "BIDU",
    "name": "Baidu",
@@ -865,6 +878,19 @@
    "record": "diagnostics/six_q/uwb/runs/NOV_2026-11-13.json",
    "commit": null,
    "page": "https://claude.ai/artifact/15oPHpmGnUq379eKeHXbTQ",
+   "auto": true,
+   "superseded": null
+  },
+  {
+   "ticker": "NOW",
+   "name": "ServiceNow, Inc.",
+   "date": "2026-11-17",
+   "pass": "UW-B page builder",
+   "verdict": "Not lopsided",
+   "summary": "Price $99.37 (2026-11-16); 42.7\u00d7 owner cash; bear/base/bull \u22129.5%/+1.9%/+8.0%; type DEFAULT VM-D +1.9%",
+   "record": "diagnostics/six_q/uwb/runs/NOW_2026-11-17.json",
+   "commit": null,
+   "page": "https://claude.ai/artifact/SQaxE12qZeL96G61ugLNx7",
    "auto": true,
    "superseded": null
   },

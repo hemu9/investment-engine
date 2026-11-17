@@ -1,0 +1,562 @@
+{
+ "asymmetric": {
+  "answer": false,
+  "lopsided_on_price": false,
+  "survives_stress": false
+ },
+ "buybacks": {
+  "basis": "12 months",
+  "usd_m": 2822.0,
+  "window_end": "2026-09-30"
+ },
+ "cik": 1373715,
+ "d15_note": "",
+ "diluted_shares_m_last5q": [
+  [
+   "2025-06-30",
+   1046.6
+  ],
+  [
+   "2025-09-30",
+   1047.5
+  ],
+  [
+   "2026-03-31",
+   1039.9
+  ],
+  [
+   "2026-06-30",
+   1034.3
+  ],
+  [
+   "2026-09-30",
+   1043.0
+  ]
+ ],
+ "exchange": "NYSE",
+ "files": {
+  "10k": {
+   "fetched_utc": "2026-11-17T20:47:22.246902+00:00",
+   "file": "data/six_q/raw/sec/filings/uwb/NOW_10k_0001373715-26-000007.htm"
+  },
+  "companyfacts": {
+   "fetched_utc": "2026-11-16T06:11:17.405939+00:00",
+   "file": "data/six_q/raw/sec/bulk/2026-11-16/companyfacts/CIK0001373715.json"
+  },
+  "price": {
+   "fetched_utc": "2026-11-17T20:47:25.718586+00:00",
+   "file": "data/six_q/raw/prices/uwb/2026-11-17/NOW.json"
+  },
+  "release": {
+   "fetched_utc": "2026-11-17T20:47:24.796338+00:00",
+   "file": "data/six_q/raw/sec/filings/uwb/NOW_release_2026-10-28.htm"
+  },
+  "release_note": "8-K of 2026-10-28, erq3fy26.htm",
+  "submissions": {
+   "fetched_utc": "2026-11-16T06:11:42.330529+00:00",
+   "file": "data/six_q/raw/sec/bulk/2026-11-16/submissions/CIK0001373715.json"
+  }
+ },
+ "influence": "SHADOW_ONLY",
+ "insiders": {
+  "forms4_after_window": 12,
+  "purchases_n": 2,
+  "purchases_usd": 3000144,
+  "sales_n": 29,
+  "sales_usd": 9258993,
+  "sellers": [
+   "Briggs Teresa",
+   "Canney Jacqueline P",
+   "Chamberlain Paul Edward",
+   "ELMER RUSSELL S",
+   "Fipps Paul",
+   "Jackson Lawrence",
+   "Mastantuono Gina",
+   "McBride Kevin Thomas",
+   "Sands Anita M",
+   "Tzitzon Nicholas"
+  ],
+  "window": "Forms 3/4/5 filed 2025-10-01 to 2026-09-30"
+ },
+ "name": "ServiceNow, Inc.",
+ "prepayments_d6": {
+  "bear_return_10y_ex_prepayments": -0.16635713589450601,
+  "change_usd_m": 1253.0,
+  "concept": "ContractWithCustomerLiabilityCurrent",
+  "from": "2025-09-30",
+  "owner_cash_ex_prepayments_usd_m": 1174.0,
+  "to": "2026-09-30"
+ },
+ "price_factor": null,
+ "price_history": {
+  "first": [
+   "2019-01-02",
+   35.66400146484375
+  ],
+  "high": [
+   "2025-01-28",
+   234.0780029296875
+  ],
+  "last": [
+   "2026-11-17",
+   92.29000091552734
+  ],
+  "low": [
+   "2019-01-03",
+   33.82400131225586
+  ]
+ },
+ "price_requires": {
+  "cash_before_stock_pay_margin_ttm": 0.3078,
+  "owner_cash_margin_ttm": 0.1573,
+  "owner_cash_needed_year10_usd_m": 13441.3,
+  "rows": [
+   {
+    "case": "Typical growth for its size (UW-1 base)",
+    "growth": 0.0569,
+    "owner_cash_margin_needed": 0.5009,
+    "revenue_y10_usd_m": 26836.9
+   },
+   {
+    "case": "Top-quarter growth for its size (UW-1 bull)",
+    "growth": 0.0958,
+    "owner_cash_margin_needed": 0.3489,
+    "revenue_y10_usd_m": 38521.8
+   },
+   {
+    "case": "Its fiscal 2025 growth kept up",
+    "growth": 0.2088,
+    "owner_cash_margin_needed": 0.1307,
+    "revenue_y10_usd_m": 102829.0
+   }
+  ],
+  "sbc_share_of_revenue_ttm": 0.1505,
+  "ttm_revenue_usd_m": 15431.0
+ },
+ "recheck": {
+  "owner_cash_m": 2427.0,
+  "stored_m": 2427.0,
+  "window": [
+   "2025-12-31",
+   "2026-09-30"
+  ]
+ },
+ "release_sentences": [
+  "The company had 19 transactions over $5 million in net new annual contract value (\u201cACV\u201d) in Q3 2026, representing over 135% year-over-year growth, and ended the quarter with 680 customers with more than $5 million in ACV, representing approximately 23% year-over-year growth."
+ ],
+ "rules": "UWB_RULES.md",
+ "rules_commit": "154c58d",
+ "run_date": "2026-11-17",
+ "sanity_flags": [],
+ "sic": "Services-Prepackaged Software",
+ "sq": {
+  "Q1": {
+   "strict": {
+    "growth_needed": 0.1342,
+    "label": "Price needs above-average growth",
+    "share_of_size_class": 0.0868,
+    "status": "solved",
+    "upper_bound": false
+   },
+   "upkeep": {
+    "growth_needed": 0.1342,
+    "label": "Price needs above-average growth",
+    "share_of_size_class": 0.0868,
+    "status": "solved",
+    "upper_bound": false
+   }
+  },
+  "Q2": "Growing",
+  "Q3": "Steady margins",
+  "Q4": {
+   "debt_basis": "tagged",
+   "debt_usd_m": 9624.0,
+   "interest_cover": null,
+   "label": "Manageable debt",
+   "net_cash_usd_m": -5017.0
+  },
+  "Q5": "Yours",
+  "Q6": {
+   "strict": {
+    "label": "Below index if it does well",
+    "return_if_upper_quartile": 0.0597
+   },
+   "upkeep": {
+    "label": "Below index if it does well",
+    "return_if_upper_quartile": 0.0597
+   }
+  },
+  "basis": "TTM to 2026-09-30",
+  "concepts": {
+   "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+   "COGS": "CostOfRevenue",
+   "DEP": "DepreciationDepletionAndAmortization",
+   "GP": "GrossProfit",
+   "OCF": "NetCashProvidedByUsedInOperatingActivities",
+   "OPINC": "OperatingIncomeLoss",
+   "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+   "SBC": "ShareBasedCompensation"
+  },
+  "cyclical": {
+   "flag": false,
+   "why": []
+  },
+  "dep_ttm_usd_m": 1267.0,
+  "flags": [],
+  "fy0_end": "2025-12-31",
+  "group": "Owner addition: services-prepackaged software",
+  "market_value_usd_b": 103.644,
+  "name": "ServiceNow, Inc.",
+  "not_screened_out": false,
+  "owner_cash_basis": "TTM",
+  "owner_cash_ttm_usd_m": {
+   "strict": 2427.0,
+   "upkeep": 2427.0
+  },
+  "owner_cash_usd_m": {
+   "strict": 2427.0,
+   "upkeep": 2427.0
+  },
+  "prepayments_d6": {
+   "bear_return_10y_ex_prepayments": -0.16635713589450601,
+   "change_usd_m": 1253.0,
+   "concept": "ContractWithCustomerLiabilityCurrent",
+   "from": "2025-09-30",
+   "owner_cash_ex_prepayments_usd_m": 1174.0,
+   "to": "2026-09-30"
+  },
+  "price": {
+   "close": 99.37,
+   "session": "2026-11-16"
+  },
+  "shares_m": 1043.011,
+  "sic": "Services-Prepackaged Software",
+  "size_class": "Sales: $7,000-12,000 Mn",
+  "split_events": [
+   [
+    "2012-12-31",
+    2
+   ],
+   [
+    "2025-12-05",
+    5
+   ]
+  ],
+  "sq4": {
+   "fx2": {},
+   "notes": [],
+   "share_scale_basis": "cover-page count 2026-09-30",
+   "share_scale_ratio": 1.0048
+  },
+  "status": "included",
+  "ticker": "NOW",
+  "ttm_usd_m": {
+   "CAPEX": 584.0,
+   "OCF": 5334.0,
+   "REV": 15431.0,
+   "SBC": 2323.0
+  }
+ },
+ "ticker": "NOW",
+ "uw": {
+  "ai_business_sentence": "Business Overview ServiceNow delivers solutions that help public and private organizations govern, secure and manage artificial intelligence and digitalize and streamline workflows to drive collaboration, productivity and better experiences across the enterprise.",
+  "ai_mentions": 141,
+  "ai_risk_sentence": "\u2022Incorporating AI technology into our offerings may result in operational, legal, regulatory, ethical and other challenges.",
+  "backing": {
+   "buybacks_pct_of_market_value": 0.0272,
+   "buybacks_ttm_usd_m": 2822.0,
+   "dividends_ttm_usd_m": null,
+   "rpo_growth": 0.2222,
+   "rpo_latest_date": "2026-09-30",
+   "rpo_latest_usd_m": 29700.0
+  },
+  "concepts": {
+   "gross": "GrossProfit",
+   "ocf": "NetCashProvidedByUsedInOperatingActivities",
+   "opinc": "OperatingIncomeLoss",
+   "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+   "sbc": "ShareBasedCompensation"
+  },
+  "cyclical": {
+   "flag": false,
+   "why": []
+  },
+  "debt": {
+   "debt_basis": "tagged",
+   "debt_usd_m": 9624.0,
+   "interest_cover": null,
+   "label": "Manageable debt",
+   "net_cash_usd_m": -5017.0
+  },
+  "description": "ServiceNow delivers solutions that help public and private organizations govern, secure and manage artificial intelligence and digitalize and streamline workflows to drive collaboration, productivity and better experiences across the enterprise. We offer an innovative suite of products, including AI-powered applications, and services designed to automate workflows, integrate systems and empower employees, regardless of existing systems, cloud environments or collaboration tools.",
+  "group": "Owner addition: services-prepackaged software",
+  "history": {
+   "2020-12-31": {
+    "gross_margin": 0.7816,
+    "operating_margin": 0.044,
+    "owner_cash_per_share": 0.4909,
+    "owner_cash_usd_m": 497.0,
+    "revenue_usd_m": 4519.0,
+    "shares_m_split_adj": 1012.39
+   },
+   "2021-12-31": {
+    "gross_margin": 0.7705,
+    "operating_margin": 0.0436,
+    "owner_cash_per_share": 0.6576,
+    "owner_cash_usd_m": 668.0,
+    "revenue_usd_m": 5896.0,
+    "shares_m_split_adj": 1015.84
+   },
+   "2022-12-31": {
+    "gross_margin": 0.7829,
+    "operating_margin": 0.049,
+    "owner_cash_per_share": 0.7586,
+    "owner_cash_usd_m": 772.0,
+    "revenue_usd_m": 7245.0,
+    "shares_m_split_adj": 1017.67
+   },
+   "2023-12-31": {
+    "gross_margin": 0.7859,
+    "operating_margin": 0.0849,
+    "owner_cash_per_share": 1.0701,
+    "owner_cash_usd_m": 1100.0,
+    "revenue_usd_m": 8971.0,
+    "shares_m_split_adj": 1027.95
+   },
+   "2024-12-31": {
+    "gross_margin": 0.7918,
+    "operating_margin": 0.1242,
+    "owner_cash_per_share": 1.6016,
+    "owner_cash_usd_m": 1669.0,
+    "revenue_usd_m": 10984.0,
+    "shares_m_split_adj": 1042.11
+   },
+   "2025-12-31": {
+    "gross_margin": 0.7753,
+    "operating_margin": 0.1374,
+    "owner_cash_per_share": 2.5041,
+    "owner_cash_usd_m": 2621.0,
+    "revenue_usd_m": 13278.0,
+    "shares_m_split_adj": 1046.69
+   }
+  },
+  "lopsided_on_price": false,
+  "market_value_usd_b": 103.644,
+  "name": "ServiceNow, Inc.",
+  "owner_cash_basis": "TTM",
+  "owner_cash_used_usd_m": {
+   "strict": 2427.0,
+   "upkeep": 2427.0
+  },
+  "price": {
+   "close": 99.37,
+   "session": "2026-11-16"
+  },
+  "price_source": "close",
+  "scenarios": {
+   "base": {
+    "exit_yield": 0.05,
+    "growth": 0.0569,
+    "return_10y": 0.0191,
+    "status": "solved"
+   },
+   "bear": {
+    "exit_yield": 0.07,
+    "growth": -0.03,
+    "return_10y": -0.0951,
+    "status": "solved"
+   },
+   "bull": {
+    "exit_yield": 0.04,
+    "growth": 0.0958,
+    "return_10y": 0.0795,
+    "status": "solved"
+   }
+  },
+  "sections_found": [
+   true,
+   true
+  ],
+  "six_q": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.1342,
+     "label": "Price needs above-average growth",
+     "share_of_size_class": 0.0868,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.1342,
+     "label": "Price needs above-average growth",
+     "share_of_size_class": 0.0868,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Steady margins",
+   "Q4": "Manageable debt",
+   "Q6": {
+    "strict": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": 0.0597
+    },
+    "upkeep": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": 0.0597
+    }
+   }
+  },
+  "size_class": "Sales: $7,000-12,000 Mn",
+  "ten_k": {
+   "accessionNumber": "0001373715-26-000007",
+   "filingDate": "2026-01-29",
+   "form": "10-K",
+   "reportDate": "2025-12-31"
+  },
+  "track": {
+   "owner_cash_per_share_cagr": 0.3853,
+   "revenue_cagr": 0.2406,
+   "share_count_cagr": 0.0067,
+   "years": 5.0
+  },
+  "uw2": {
+   "S1_breakeven_yearly_change": 0.0644,
+   "S1_status": "solved",
+   "S2_bear_return_from_mean3": -0.1257,
+   "S2_fiscal_years": [
+    "2023-12-31",
+    "2024-12-31",
+    "2025-12-31"
+   ],
+   "S2_mean3_usd_m": 1796.7,
+   "S2_owner_cash_fy_usd_m": [
+    1100.0,
+    1669.0,
+    2621.0
+   ],
+   "S2_status": "solved",
+   "S2_ttm_over_mean3": 1.351,
+   "market_value_usd_b": 103.644,
+   "owner_cash_used_usd_m": 2427.0,
+   "price": {
+    "close": 99.37,
+    "session": "2026-11-16"
+   },
+   "price_source": "close",
+   "uw1_bear_return_10y": -0.0951,
+   "uw1_flags": {
+    "Q2": "Growing",
+    "debt": "Manageable debt",
+    "net_cash_usd_m": -5017.0
+   }
+  },
+  "uw2_checks": {
+   "C1_prepayments": {
+    "change_over_ttm_owner_cash": 0.516,
+    "change_usd_m": 1253.0,
+    "concept": "ContractWithCustomerLiabilityCurrent",
+    "from": "2025-09-30",
+    "from_usd_m": 6347.0,
+    "to": "2026-09-30",
+    "to_usd_m": 7600.0
+   },
+   "C2_ocf_over_net_income": {
+    "2023-12-31": 1.96,
+    "2024-12-31": 2.99,
+    "2025-12-31": 3.11
+   }
+  }
+ },
+ "valuation_history": {
+  "past": [
+   {
+    "filed": "2021-02-12",
+    "fy": "2020",
+    "multiple": 240.9,
+    "ocps": 0.4909,
+    "price": 118.26
+   },
+   {
+    "filed": "2022-02-03",
+    "fy": "2021",
+    "multiple": 170.6,
+    "ocps": 0.6576,
+    "price": 112.17
+   },
+   {
+    "filed": "2023-01-31",
+    "fy": "2022",
+    "multiple": 120.0,
+    "ocps": 0.7586,
+    "price": 91.03
+   },
+   {
+    "filed": "2024-01-25",
+    "fy": "2023",
+    "multiple": 143.3,
+    "ocps": 1.0701,
+    "price": 153.34
+   },
+   {
+    "filed": "2025-01-30",
+    "fy": "2024",
+    "multiple": 126.5,
+    "ocps": 1.6016,
+    "price": 202.55
+   },
+   {
+    "filed": "2026-01-29",
+    "fy": "2025",
+    "multiple": 46.6,
+    "ocps": 2.5041,
+    "price": 116.73
+   }
+  ],
+  "past_high": 240.9,
+  "past_low": 46.6,
+  "past_median": 134.9,
+  "today": 42.7
+ },
+ "vm": {
+  "G0": {
+   "r": 0.019088136406904987,
+   "status": "solved"
+  },
+  "bench": "bench_2026-11-13.json",
+  "est": {
+   "r": 0.019116974579788892,
+   "status": "solved"
+  },
+  "flags": [],
+  "inputs": {
+   "g_base": 0.05687427071178508,
+   "g_ind": 0.13645189195144858,
+   "m_ind": 0.1438942234436607
+  },
+  "method": "VM-D",
+  "status": "ok",
+  "test_alone": {
+   "n": 706,
+   "range95": [
+    -0.10960679016852445,
+    0.11637099229172974
+   ],
+   "rho": 0.004025955450854657,
+   "verdict": "not shown to be informative"
+  },
+  "test_paired": {
+   "difference": -0.03818568682701792,
+   "n": 494,
+   "range95": [
+    -0.1311602221148955,
+    0.05123024907003772
+   ],
+   "rho_G0": 0.05525483652523311,
+   "rho_method": 0.01706914969821519,
+   "verdict": "not distinguishable"
+  },
+  "type": "DEFAULT"
+ }
+}

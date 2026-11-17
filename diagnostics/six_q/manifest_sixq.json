@@ -37241,5 +37241,79 @@
   "local_file": "data/six_q/raw/prices/uwb/2026-11-17/BABA.json",
   "bytes": 214446,
   "sha256": "545f58246073f4089b3f3df84a741c1b7b140aedbbdc68aa7e92bfd68242eaa3"
+ },
+ {
+  "n": 3382,
+  "source": "sec-bulk",
+  "purpose": "submissions CIK1373715 extracted from bulk submissions.zip (EFF-1)",
+  "url": "https://data.sec.gov/submissions/CIK0001373715.json",
+  "fetched_at_utc": "2026-11-16T06:11:42.330529+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/bulk/2026-11-16/submissions/CIK0001373715.json",
+  "bytes": 158864,
+  "sha256": "7e9c0b5cece65206ca0ddd36d15a9ecc9e41ec424a2d5679b70ae8a8a358b3e2",
+  "via": {
+   "archive": "data/six_q/raw/sec/bulk/2026-11-16/submissions.zip",
+   "archive_sha256": "509f4566353cdfb90b0ebc1cabadccaf43bef4a22d82570cd8d39013b945571a"
+  }
+ },
+ {
+  "n": 3383,
+  "source": "sec-bulk",
+  "purpose": "companyfacts CIK1373715 extracted from bulk companyfacts.zip (EFF-1)",
+  "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001373715.json",
+  "fetched_at_utc": "2026-11-16T06:11:17.405939+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/bulk/2026-11-16/companyfacts/CIK0001373715.json",
+  "bytes": 3321069,
+  "sha256": "427e2a9a58b944b34e0c7bb9560fdb7183de326e4fa9d880b5957e3025a0687e",
+  "via": {
+   "archive": "data/six_q/raw/sec/bulk/2026-11-16/companyfacts.zip",
+   "archive_sha256": "92356aaca39e7fc8074b056eb5a53ec882b43165d68cbd51c70a8a1823586c69"
+  }
+ },
+ {
+  "n": 3384,
+  "source": "sec",
+  "purpose": "10-K NOW 2026-01-29 (UW-B)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1373715/000137371526000007/now-20251231.htm",
+  "fetched_at_utc": "2026-11-17T20:47:22.246902+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/uwb/NOW_10k_0001373715-26-000007.htm",
+  "bytes": 2131306,
+  "sha256": "17223d2226fdfe0f056bf5ddac462d179f2d3af0f9a113f8e587e16eb838611d"
+ },
+ {
+  "n": 3385,
+  "source": "sec",
+  "purpose": "8-K index NOW 2026-10-28 (UW-B)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1373715/000137371526000092/index.json",
+  "fetched_at_utc": "2026-11-17T20:47:23.805678+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/uwb/NOW_8k_2026-10-28_index.json",
+  "bytes": 882,
+  "sha256": "f80e2e27373badf5ecdae812bed80a104f8682d9baa8dc42e57383c3b9cb87fe"
+ },
+ {
+  "n": 3386,
+  "source": "sec",
+  "purpose": "8-K release NOW 2026-10-28 (UW-B)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1373715/000137371526000092/erq3fy26.htm",
+  "fetched_at_utc": "2026-11-17T20:47:24.796338+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/uwb/NOW_release_2026-10-28.htm",
+  "bytes": 608533,
+  "sha256": "80aa17f1a15a448e8f5bb0158430bcdf4d45eff6f19caee27e64188829694a75"
+ },
+ {
+  "n": 3387,
+  "source": "yahoo",
+  "purpose": "price NOW since 2019 with events (UW-B)",
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/NOW?period1=1546300800&period2=1794948445&interval=1d&events=div%7Csplit",
+  "fetched_at_utc": "2026-11-17T20:47:25.718586+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/prices/uwb/2026-11-17/NOW.json",
+  "bytes": 215831,
+  "sha256": "c4c06e054eab2a6dc6a48d0b8c9bbee0de79e13b5aa3bc43d74fa42ac3cfaa11"
  }
 ]
