@@ -125,6 +125,7 @@ src/investment_engine/   the engine: one Python package, standard library only
 tests/                   unittest suite, mirroring the package layout
 docs/                    specification, implementation plan, designs, checkpoints, RFCs, decision records
 diagnostics/             read-only diagnostic scripts and their outputs, cited by decision records
+tools/                   local safety checks (the pre-commit privacy guard)
 data/                    local only, git-ignored (third-party source text; see "Running the tests")
 ```
 

@@ -9,3 +9,30 @@ venv/
 # Real third-party corpus source text (copyright) -- never committed.
 # Only docs/*MANIFEST*.md / metrics summaries derived from it are committed.
 data/
+
+# Secrets and credentials -- never committed.
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+credentials*.json
+secrets.*
+.netrc
+
+# Owner's private portfolio files belong in ~/investment-engine-private/, never in the repo.
+# These patterns are a backstop; tools/privacy_guard.py (pre-commit) is the main check.
+investment-engine-private/
+holdings_*.txt
+accounts_*.json
+watchlist.json*
+tracked.json*
+followups.json*
+weekly_state.json
+holdings_report_state.json
+
+# Local Claude Code settings
+.claude/settings.local.json
