@@ -1,0 +1,232 @@
+# Investment Engine
+
+A point-in-time research and decision-support system for U.S.-listed equities.
+
+The engine automates the parts of investing that software is good at: gathering information, normalizing it, detecting change, reconstructing what a price implies, collecting evidence, and preparing a decision. It keeps the investment decision with a human, and it does not place trades.
+
+> **Not investment advice.** This is a research tool. Nothing it produces is a recommendation to buy or sell a security, and no part of it can execute a trade.
+
+---
+
+## The question it is built to answer
+
+From [`docs/ENGINE_SPEC.md` §0](docs/ENGINE_SPEC.md#0-mission):
+
+> What is materially changing, what is materially mispriced, why might the market be wrong, what would have to happen for us to be right or wrong, how much is already priced in, what independent external evidence validates the thesis, who has meaningful skin in the game, what information should we obtain next, and how should new evidence change an existing decision?
+
+The aim is not a clever model. It is an accumulated, auditable research process: point-in-time data, explicit forecasts, recorded decisions, and honest evaluation of whether the process added value.
+
+## What it is, and what it is not
+
+| It is | It is not |
+|---|---|
+| A change-detection and mispricing-discovery system | An autonomous trading bot |
+| An expectations-reconstruction system (what does the price imply?) | A collection of agents voting on stocks |
+| A causal-reasoning and forecasting system with a forecast ledger | A stock-picking chatbot or price-dip scanner |
+| A decision journal with a counterfactual ledger | An LLM wrapper around financial APIs |
+| An evaluation and learning system | A backtest optimized to rediscover past winners |
+
+## Core principles
+
+**Point-in-time correctness.** Every component must answer: *what could an investor actually have known at this timestamp?* Important records carry `effective_at`, `source_published_at`, `publicly_available_at` (or an availability envelope), `ingested_at`, `recorded_at`, and two supersession fields. Look-ahead leakage is treated as a critical defect.
+
+There are two point-in-time query modes, and they are never conflated ([`docs/data_model.md` §2.1](docs/data_model.md)):
+
+- `RESEARCH_AS_OF(T)` — what was *publicly available* at T. Used for historical research and evaluation.
+- `OPERATIONAL_REPLAY_AS_OF(T)` — what *this system had recorded* at T. Used to replay the engine's own past state.
+
+When public availability is uncertain, the engine uses the latest plausible bound, never a guessed exact time.
+
+**Four categories of record, kept separate.**
+
+```text
+DATA → DETERMINISTIC TRANSFORMS → EVIDENCE → MODEL INFERENCE → HUMAN JUDGMENT → FUTURE OUTCOME
+```
+
+| Category | Example | Rule |
+|---|---|---|
+| `FACT` | "The 10-Q states funded backlog = $420M" | Source-reported, not world-true. Carries provenance down to the exact source chunk. |
+| `DERIVED` | "Funded backlog rose 46.3% YoY" | Deterministic and reproducible from its inputs. No LLM involved. |
+| `INFERENCE` | "The increase may imply accelerating demand" | Model output. Carries model, prompt version and input hash. Never promoted to `FACT`. |
+| `JUDGMENT` | A human decision or label | Carries the human's stated reason. Never auto-generated. |
+
+**`UNKNOWN` is a legitimate answer.** The specification requires states such as `UNKNOWN`, `INSUFFICIENT_EVIDENCE`, `NOT_COMPARABLE`, `CONFLICTING_EVIDENCE`, `DATA_UNHEALTHY`, `UNDERIDENTIFIED`, and `NOT_EVALUABLE`, so that the engine never invents a value just to complete a workflow.
+
+**Disagreement is information.** Disagreement between human and model, model and calculation, or two data providers is preserved as an inspectable object, not resolved silently. Evidence that shares a common origin is not independent corroboration.
+
+**History is append-only.** Corrections and restatements create new records; they never overwrite what was known before.
+
+**Deterministic first.** Calculations, filtering, ranking mechanics, validation and state transitions are ordinary code. LLMs are used only where semantic interpretation adds value, as single schema-validated function calls inside a deterministic pipeline — not as autonomous agents. LLM output must pass schema validation *and* a provenance check before it can affect trusted state; passing schema validation establishes structure, not accuracy.
+
+**Complexity must justify itself.** Every sophisticated component should beat a simpler baseline, or the simpler one wins.
+
+## Architecture
+
+Four investment workflows share one point-in-time data platform and one research spine ([`ENGINE_SPEC.md` §4](docs/ENGINE_SPEC.md#4-top-level-workflows)):
+
+| Workflow | Question |
+|---|---|
+| **A. Change Discovery** | What changed? (Price is deliberately *not* the trigger.) |
+| **B. Expectations Mispricing** | Is the current price embedding an implausible future state? |
+| **C. Thesis & Valuation Watch** | Has new information invalidated, strengthened or materially changed our underwriting? |
+| **D. Portfolio Shared-Assumption Risk** | What hidden portfolio bet are we actually making? |
+
+A simplified view of the target pipeline (the full map is in [`docs/target_architecture.md` §1](docs/target_architecture.md)):
+
+```mermaid
+flowchart TD
+    PIT["Point-in-time data platform<br/>universe snapshots · source documents · provenance · data health"]
+    A["A. Change Discovery<br/>delta → comparability → materiality → repricing"]
+    B["B. Expectations Mispricing<br/>reverse-implied expectations"]
+    R["Research & underwriting spine<br/>evidence · causal analysis · reference classes ·<br/>adversarial review · scenarios · forecasts"]
+    VA["Validated-asymmetry layer<br/>survival / reality gate → external validation → payoff"]
+    T["Thesis object"]
+    W["C. Thesis Watch"]
+    P["D. Portfolio risk"]
+    H(["Human decision"])
+    L["Decision journal · counterfactual ledger"]
+    O["Outcome evaluation · postmortem · learning"]
+
+    PIT --> A & B
+    A & B --> R --> VA --> T
+    T --> W & P
+    W & P --> H --> L --> O
+```
+
+### Influence states
+
+Analytical output can affect production behavior only through three states ([`ENGINE_SPEC.md` §82.5](docs/ENGINE_SPEC.md#825-influence-vocabulary)). There is no fourth, autonomous-action state.
+
+| State | Meaning |
+|---|---|
+| `SHADOW_ONLY` | Recorded and evaluated; cannot alter production outputs. |
+| `INFORMATIONAL_ONLY` | May be shown to the human as context; changes no canonical value. |
+| `DECISION_SUPPORT_ELIGIBLE` | May be consumed by approved decision-support components. Still not evidence, and still cannot trade. |
+
+Promotion between states requires a governance approval; a component may never promote its own output.
+
+### Validated asymmetry
+
+A high score is a reason to investigate, not a reason to invest. The validated-asymmetry methodology ([`ENGINE_SPEC.md` §35.1–35.3](docs/ENGINE_SPEC.md#351-survival--reality-gate)) requires that:
+
+- prestigious names, passive ownership or generic institutional ownership are not strong validation by themselves;
+- the underlying relationship or commitment evidence is stored with its point-in-time status;
+- correlated validators are de-duplicated;
+- high theoretical upside cannot bypass the survival / reality gate;
+- strong validation does not imply a good investment if it is already priced in;
+- `EMERGING_VALIDATION` stays researchable rather than being discarded.
+
+`VALIDATED_ASYMMETRY` is never a trade instruction, a discovery target or a ranking by itself ([§82.6](docs/ENGINE_SPEC.md#826-validated_asymmetry-anti-goodhart-extension)).
+
+## Repository layout
+
+```text
+src/investment_engine/   the engine: one Python package, standard library only
+tests/                   unittest suite, mirroring the package layout
+docs/                    specification, implementation plan, designs, checkpoints, RFCs, decision records
+diagnostics/             read-only diagnostic scripts and their outputs, cited by decision records
+data/                    local only, git-ignored (third-party source text; see "Running the tests")
+```
+
+### Packages
+
+| Package | Spec | What it does |
+|---|---|---|
+| `point_in_time/` | §3.1, §8–9, §15 | Stable identities, dated universe snapshots, source documents with evidence anchors, the two point-in-time query modes, metric observations, data health, and producers for SEC XBRL facts and daily price bars. |
+| `external_components/` | §10–14 | Adapter, acceptance suite and shadow comparator for evaluating external libraries. No external library has been admitted. |
+| `change_discovery/` | §18–21, §63 | Deterministic change candidates, comparable-baseline checks, the materiality gate and rejection memory. |
+| `repricing/` | §22–23 | Immediate repricing gate and long-term rerating context. |
+| `expectations/` | §24–25 | Reverse DCF, identifiability (including `UNDERIDENTIFIED`) and the `ExpectationsGap` object. |
+| `research/` | §16, §26–27, §33–35 | The structured `ResearchClaim` contract and the analyst roles: evidence extraction, causal, expectations, adversarial, survival / reality, external validation, alternative hypotheses and synthesis. LLM calls are injected by the caller; outputs are schema-validated. |
+| `reference_class/` | §28, §81.8 | Reference-class preregistration and selection integrity. |
+| `inside_outside_view/` | §29, §33.7 | Inside-view vs outside-view comparison. |
+| `research_timing/` | §30, §81.12 | Deadline and window checks, value-of-delay interpretation, rejected-idea audit sampling. |
+| `underwriting/` | §36, §81.9 | Bull / base / bear scenarios, completeness and payoff. |
+| `forecasts/` | §35.3, §37–38 | Forecast ledger, expectation calendar, validated-asymmetry classifier, expected-event resolution ledger. |
+| `thesis/` | §39 | Versioned thesis objects and variant perception. |
+| `thesis_watch/` | §30–31, §46 | Thesis Watch trigger gate, attention and research queues, daily brief. |
+| `decision/` | §40–41 | Human decision records and structured thesis comparison. |
+| `counterfactuals/` | §42 | Counterfactual ledger. |
+| `portfolio/` | §44 | Portfolio snapshots (facts only). |
+| `outcomes/` | §33.6, §56 | Human-constructed decision outcomes and postmortems. |
+| `open_world_discovery/` | — | State-inception lead capture and its evaluation harness. |
+| `evaluation/` | §51–54 | Historical replay, benchmarks, partitions and corpus preregistration. |
+| `methodology/` | §64–65 | Methodology-version lineage. |
+| `orchestration/` | — | Composes the above into a single daily run (`run_daily_engine`). |
+
+Storage today is in-memory, append-only repositories behind interfaces, plus a JSONL backend for source documents that proves the interfaces are swappable. DuckDB + Parquet is the recommended eventual backend and is not yet implemented.
+
+## Getting started
+
+Requires Python 3.10 or later. There are no third-party dependencies.
+
+```bash
+git clone https://github.com/hemu9/investment-engine.git
+cd investment-engine
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e .
+```
+
+### Running the tests
+
+The suite uses the standard library's `unittest`:
+
+```bash
+python -m unittest discover -s tests -t .
+```
+
+Without installing, put `src` on the path instead:
+
+```bash
+PYTHONPATH=src python3 -m unittest discover -s tests -t .
+```
+
+Some evaluation tests replay a historical corpus stored under `data/corpus_v1/`. That directory is git-ignored because it contains third-party copyrighted source text; only manifests and metric summaries derived from it are committed under `docs/`. On a fresh clone those tests fail with `FileNotFoundError: data/corpus_v1/manifest.json`, and every other test passes. With the corpus present, all 2,775 tests pass.
+
+### Live data
+
+`point_in_time/market_data.py` can fetch SEC XBRL company facts and daily price bars over the network. SEC's fair-access policy requires a User-Agent that identifies you. The module ships with a placeholder (`SEC_USER_AGENT`); replace it with your own contact before making SEC requests.
+
+## Status
+
+`docs/IMPLEMENTATION_PLAN.md` [§10](docs/IMPLEMENTATION_PLAN.md#10-current-state-and-forward-build-sequence-updated-for-methodology_v24) is the authoritative status record. In brief:
+
+- **Shipped:** the point-in-time foundation, change discovery, repricing, reverse expectations, structured research roles, reference classes, research timing (partial), underwriting and forecasts, the thesis object, decision discipline, the counterfactual ledger, portfolio snapshots, Thesis Watch V1, attention and research queue surfacing, outcomes and postmortems, the evaluation foundation, and daily orchestration.
+- **Shadow only:** daily orchestration runs `SHADOW_ONLY`. No new output may leave `SHADOW_ONLY` without a separate approval.
+- **Methodology:** `methodology_v2.4` is the active version in the specification. `methodology_v2.5` (quality-first capital allocation) was approved with amendments on 2026-10-08; its canonicalization is still a draft PR, and all of its new components are gated behind the S0 financial-data gate, which has not been passed.
+- **Recent work:** the implied-vs-underwritten comparison contract ([`ENGINE_SPEC.md` §25.1](docs/ENGINE_SPEC.md#251-implied-versus-underwritten-comparison-current-contract-incorporated-2026-10-24-utc)) has been specified through a series of bounded decision records. These are documentation; they do not enable real comparisons.
+- **Not built:** portfolio risk's derived half, the cross-company causal graph, specialist routing, the regime / crash warning monitor, learned attention allocation, and the compressed-core primitives listed in [§82.10](docs/ENGINE_SPEC.md#8210-explicitly-not-authorized-by-this-addendum).
+
+## Documentation
+
+Start here:
+
+| Document | Read it for |
+|---|---|
+| [`docs/ENGINE_SPEC.md`](docs/ENGINE_SPEC.md) | The specification and source of truth. §0–3 for mission and principles, §4–7 for workflows, §82 for the current architecture. |
+| [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md) | Current status (§10), open ambiguities (§9), and how each component was authorized. |
+| [`docs/target_architecture.md`](docs/target_architecture.md) | Components, boundaries, and the deterministic / LLM / human split. |
+| [`docs/data_model.md`](docs/data_model.md) | Record categories, the seven time dimensions, provenance and immutability rules. |
+| [`docs/security.md`](docs/security.md) | Prompt injection from external documents, privilege separation, and why nothing can trade. |
+| [`docs/open_source_policy.md`](docs/open_source_policy.md) | How external code is evaluated before it may be used. |
+
+The rest of `docs/` follows a small set of naming conventions:
+
+| Pattern | What it is |
+|---|---|
+| `*_DESIGN.md` | Design for a component before it is built. |
+| `*_CHECKPOINT.md`, `*_FREEZE.md` | What a build phase delivered, its test results and its open risks. |
+| `METHOD_CHANGE_RFC_*.md` | Proposed changes to methodology or architectural invariants, with the owner's decision recorded. |
+| `*_DECISION_BRIEF.md`, `*_DECISION_REQUEST.md` | Options laid out for an owner decision. |
+| `*_PROTOCOL.md`, `*_PREREGISTRATION_*.md`, `*_REPORT.md` | Preregistered studies and their results. |
+
+## Change control
+
+The specification is treated as immutable unless the owner asks for it to change. New or changed methodology — materiality rules, scoring, validation weighting, decision taxonomy, evaluation methodology, influence-state promotions, new persisted schemas, package-dependency boundaries, and any rule that changes what a human sees or how it is prioritized — needs an approved Method Change RFC ([§65](docs/ENGINE_SPEC.md#65-method-change-rfc)) or the owner's explicit approval. Implementing something already approved is ordinary development.
+
+A spec section describing a capability, or the implementation plan listing it as future work, does not by itself authorize building it.
+
+## Working with AI coding agents
+
+The repository includes operating rules for AI coding agents. [`CLAUDE.md`](CLAUDE.md) and [`AGENTS.md`](AGENTS.md) contain the same operating rules for Claude Code and Codex: read the specification first, confirm authorization before methodology work, report conflicts between spec, plan and code instead of resolving them, work on feature branches, and never force-push.
