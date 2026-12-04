@@ -473,6 +473,19 @@ def numeric_settings() -> tuple:
             context.clamp, tuple(sorted(signal.__name__ for signal, on in context.traps.items() if on)))
 
 
+def oracle(compute):
+    """Evaluate a `decimal` oracle with CPython's integer-string limit lifted for the oracle alone; the code under test
+    always runs under the interpreter's own limit. libmpdec, CPython's usual `decimal`, has no such limit. The
+    pure-Python fallback, used when CPython is built without libmpdec (as GitHub's Python 3.15 is), converts digit
+    strings through int(), so without this it is the oracle, not the code under test, that fails there."""
+    previous = sys.get_int_max_str_digits()
+    sys.set_int_max_str_digits(0)
+    try:
+        return compute()
+    finally:
+        sys.set_int_max_str_digits(previous)
+
+
 def previous_rendering(amount: Fraction) -> str:
     """The formatter as it was at 64095e0, kept to pin that ordinary amounts render exactly as before."""
     if amount == 0:
@@ -521,7 +534,7 @@ class LongExactAmountTests(unittest.TestCase):
                 verified = verify_instant_variant_chunk(observation, chunk)
                 self.assertIsInstance(verified, VerifiedInstantVariant)
                 self.assertEqual(verified.exact, value)
-                self.assertEqual(verified.exact, Fraction(decimal.Decimal(verified.canonical_decimal)))
+                self.assertEqual(verified.exact, oracle(lambda: Fraction(decimal.Decimal(verified.canonical_decimal))))
         self.assertEqual(numeric_settings(), before)
 
     def test_exact_amounts_of_any_length_render_exactly(self) -> None:
@@ -542,7 +555,7 @@ class LongExactAmountTests(unittest.TestCase):
         for amount, text in cases.items():
             with self.subTest(digits=len(text)):
                 self.assertEqual(exact_decimal_text(amount), text)
-                self.assertEqual(Fraction(decimal.Decimal(text)), amount)
+                self.assertEqual(oracle(lambda: Fraction(decimal.Decimal(text))), amount)
         self.assertEqual(numeric_settings(), before)
 
     def test_the_recorded_check_of_a_long_exact_amount(self) -> None:
@@ -569,23 +582,24 @@ class LongExactAmountTests(unittest.TestCase):
         self.assertEqual(exact_decimal_text(tenth_power(200) + tenth_power(-500)), "1" + "0" * 200 + "." + "0" * 499 + "1")
 
     def test_long_digit_strings_round_trip_exactly_against_an_independent_oracle(self) -> None:
-        # libmpdec (`decimal`) converts between integers and digit strings without CPython's integer-string limit, so
-        # it is an independent oracle around the chunk size (512 digits), the lowest settable limit (640) and the
-        # default limit (4,300).
+        # `decimal`, evaluated through `oracle` so that CPython's integer-string limit never applies to it, is an
+        # independent oracle around the chunk size (512 digits), the lowest settable limit (640) and the default limit
+        # (4,300).
         from investment_engine.point_in_time.period_identity import canonical_decimal
         rng = random.Random(20261014)
         for size in (1, 511, 512, 513, 640, 641, 1024, 4299, 4300, 4301, 9000):
             for _ in range(4):
                 integer = rng.randrange(10 ** (size - 1), 10 ** size) if size > 1 else rng.randrange(1, 10)
-                digits = str(decimal.Decimal(integer))
+                digits = oracle(lambda: str(decimal.Decimal(integer)))
                 for places in (0, 1, 4301):
                     with self.subTest(size=size, places=places):
                         tail = "".join(rng.choice("0123456789") for _ in range(places))
                         text = canonical_decimal(f"-{digits}.{tail}" if places else f"-{digits}")
                         value = exact_decimal_value(text)
-                        self.assertEqual(value, Fraction(decimal.Decimal(text)))
-                        sign, coefficient, exponent = decimal.Decimal(text).as_tuple()
-                        self.assertEqual(exact_decimal_text(value), str(decimal.Decimal((sign, coefficient, exponent))))
+                        self.assertEqual(value, oracle(lambda: Fraction(decimal.Decimal(text))))
+                        sign, coefficient, exponent = oracle(lambda: decimal.Decimal(text).as_tuple())
+                        self.assertEqual(exact_decimal_text(value),
+                                         oracle(lambda: str(decimal.Decimal((sign, coefficient, exponent)))))
 
     def test_representations_of_long_exact_amounts_are_exact_and_never_reach_the_limit(self) -> None:
         self.assertEqual(repr(ReportedQuantity(LONG_SUM, 1e200, "USD")),

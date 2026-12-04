@@ -195,6 +195,9 @@ class FactValueRefusal(Enum):
 
 
 _JSON_NUMBER = re.compile(r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?")
+# The same grammar with its parts captured, for `canonical_decimal`; an exponent of more than nine digits is left
+# to `decimal.Decimal`, as before.
+_JSON_NUMBER_PARTS = re.compile(r"(-?)(0|[1-9][0-9]*)(?:\.([0-9]+))?(?:[eE]([+-]?[0-9]{1,9}))?")
 
 
 class JsonNumberToken:
@@ -271,18 +274,33 @@ class FactValueToken:
 def canonical_decimal(text: str) -> str:
     """The exact decimal value of a numeric literal in plain notation: no exponent, no trailing fractional
     zeros, `0` for any zero. `1e3`, `1000`, `1000.0` and `1000.00` all give `1000`. Computed from the digits
-    directly, never through a rounding decimal context."""
-    number = decimal.Decimal(text)
-    if not number.is_finite():
-        raise ValueError(f"not a finite decimal: {text!r}")
-    if number == 0:
-        return "0"
-    sign, digits, exponent = number.as_tuple()
-    digit_list = list(digits)
-    while len(digit_list) > 1 and digit_list[-1] == 0:
-        digit_list.pop()
-        exponent += 1
-    coefficient = "".join(str(d) for d in digit_list)
+    directly, never through a rounding decimal context.
+
+    JSON number text (every token the parser admits, and every `str` of an int or `repr` of a finite float) is read
+    from its own characters, so the result does not depend on which `decimal` implementation the interpreter has.
+    CPython built without libmpdec (as GitHub's Python 3.15 is) falls back to the pure-Python `decimal`, which
+    converts digit strings through `int()` and so refuses coefficients longer than CPython's integer-string limit
+    (4,300 digits by default). Any other numeric text (an exponent of more than nine digits, or syntax JSON does not
+    allow, such as `+1`, `.5` or `1_0`) is read by `decimal.Decimal` exactly as before."""
+    parts = _JSON_NUMBER_PARTS.fullmatch(text) if type(text) is str else None
+    if parts is not None:
+        sign_text, whole, fraction, exponent_text = parts.groups()
+        fraction = fraction or ""
+        digits = (whole + fraction).lstrip("0")
+        if not digits:
+            return "0"
+        sign = sign_text == "-"
+        exponent = int(exponent_text or "0") - len(fraction)
+    else:
+        number = decimal.Decimal(text)
+        if not number.is_finite():
+            raise ValueError(f"not a finite decimal: {text!r}")
+        if number == 0:
+            return "0"
+        sign, digit_tuple, exponent = number.as_tuple()
+        digits = "".join(str(d) for d in digit_tuple)
+    coefficient = digits.rstrip("0")
+    exponent += len(digits) - len(coefficient)
     if exponent >= 0:
         plain = coefficient + "0" * exponent
     else:
