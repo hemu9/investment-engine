@@ -120,11 +120,13 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import os
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from typing import Any, Mapping, Optional, Sequence, Union
 
+from investment_engine import __version__ as _PACKAGE_VERSION
 from investment_engine.point_in_time.documents import (
     RawDocumentContent,
     SourceChunk,
@@ -208,6 +210,14 @@ from investment_engine.repricing.trading_calendar import TradingCalendar
 
 __all__ = [
     "SEC_USER_AGENT",
+    "SEC_USER_AGENT_ENV_VAR",
+    "YAHOO_USER_AGENT",
+    "SEC_CONCEPT_MAX_BYTES",
+    "YAHOO_CHART_MAX_BYTES",
+    "FILING_HEADER_MAX_BYTES",
+    "SecUserAgentNotConfiguredError",
+    "ResponseTooLargeError",
+    "sec_user_agent",
     "REVENUE_CONCEPTS",
     "DILUTED_SHARES_CONCEPTS",
     "LONG_TERM_DEBT_CONCEPTS",
@@ -231,10 +241,61 @@ __all__ = [
     "price_observations_from_historical_bars",
 ]
 
-# A descriptive User-Agent is required by SEC's own access policy for
-# data.sec.gov -- never omitted, matching this session's own prior
-# EDGAR-acquisition convention.
+# SEC's fair-access policy requires every automated request to carry a
+# User-Agent that identifies the person or organisation making it, with a
+# contact e-mail address. The software has no identity of its own to send,
+# so whoever runs it supplies one in IE_SEC_USER_AGENT (`sec_user_agent()`).
+# SEC fetches refuse to run while it is unset or still this placeholder.
+# The placeholder stays exported because historical diagnostics import it.
 SEC_USER_AGENT = "investment-engine-research contact@example.com"
+SEC_USER_AGENT_ENV_VAR = "IE_SEC_USER_AGENT"
+
+# Yahoo's chart endpoint is unofficial (README, "Live data"). Requests
+# identify this software honestly instead of imitating a browser, and
+# Yahoo may refuse them.
+YAHOO_USER_AGENT = f"investment-engine/{_PACKAGE_VERSION} (+https://github.com/hemu9/investment-engine)"
+
+# Upper bounds on how much of a response is read, so a misbehaving or
+# hostile server cannot exhaust memory. They are generous ceilings for
+# one company-concept document and one daily-bar chart series, not
+# estimates of typical sizes.
+SEC_CONCEPT_MAX_BYTES = 64 * 1024 * 1024
+YAHOO_CHART_MAX_BYTES = 16 * 1024 * 1024
+# The filing request asks for bytes 0-2000 only. A server that ignores the
+# Range header is read no further than that, so the header search sees
+# exactly what it would have seen had the range been honoured.
+FILING_HEADER_MAX_BYTES = 2001
+
+
+class SecUserAgentNotConfiguredError(RuntimeError):
+    """An SEC request was attempted without an identifying User-Agent."""
+
+
+class ResponseTooLargeError(RuntimeError):
+    """A response exceeded the byte limit for its endpoint and was not read."""
+
+
+def sec_user_agent() -> str:
+    """The User-Agent for SEC requests, read from IE_SEC_USER_AGENT, for
+    example "Example Research research@example.org". Raises
+    `SecUserAgentNotConfiguredError` if it is unset, blank, the shipped
+    placeholder, or has no e-mail address. Every SEC fetch calls this
+    before any network access."""
+    value = os.environ.get(SEC_USER_AGENT_ENV_VAR, "").strip()
+    if not value or value == SEC_USER_AGENT or "@" not in value:
+        raise SecUserAgentNotConfiguredError(
+            f"SEC requests need a User-Agent that identifies you (SEC fair-access policy). Set "
+            f"{SEC_USER_AGENT_ENV_VAR} to your name or organisation and a contact e-mail address. "
+            f"The shipped placeholder is refused."
+        )
+    return value
+
+
+def _read_at_most(resp, limit: int, url: str) -> bytes:
+    body = resp.read(limit + 1)
+    if len(body) > limit:
+        raise ResponseTooLargeError(f"response from {url} exceeds {limit} bytes; it was not read")
+    return body
 
 # Fixed, disclosed concept-priority lists -- never a silent cross-concept
 # "best guess": a company's data is used only via ONE of these, tried in
@@ -338,11 +399,12 @@ def fetch_xbrl_concept(cik: int, taxonomy: str, concept: str) -> Optional[dict]:
     from_xbrl_facts()` is the only place real values are interpreted. The
     body is decoded by `decode_sec_json`, so numbers arrive as
     `JsonNumberToken`s (annual-period RFC stage 1, D2a)."""
+    user_agent = sec_user_agent()
     url = f"https://data.sec.gov/api/xbrl/companyconcept/CIK{cik:010d}/{taxonomy}/{concept}.json"
-    req = urllib.request.Request(url, headers={"User-Agent": SEC_USER_AGENT})
+    req = urllib.request.Request(url, headers={"User-Agent": user_agent})
     try:
         with urllib.request.urlopen(req, timeout=30) as resp:
-            return decode_sec_json(resp.read())
+            return decode_sec_json(_read_at_most(resp, SEC_CONCEPT_MAX_BYTES, url))
     except urllib.error.HTTPError as exc:
         if exc.code == 404:
             return None
@@ -358,11 +420,12 @@ def fetch_filing_accepted_at(cik: int, accession_number: str) -> Optional[dt.dat
     fallback timestamp) if the header cannot be found."""
     import re
 
+    user_agent = sec_user_agent()
     accn_no_dashes = accession_number.replace("-", "")
     url = f"https://www.sec.gov/Archives/edgar/data/{cik}/{accn_no_dashes}/{accession_number}.txt"
-    req = urllib.request.Request(url, headers={"User-Agent": SEC_USER_AGENT, "Range": "bytes=0-2000"})
+    req = urllib.request.Request(url, headers={"User-Agent": user_agent, "Range": f"bytes=0-{FILING_HEADER_MAX_BYTES - 1}"})
     with urllib.request.urlopen(req, timeout=30) as resp:
-        head = resp.read().decode("latin-1", errors="replace")
+        head = resp.read(FILING_HEADER_MAX_BYTES).decode("latin-1", errors="replace")
     match = re.search(r"<ACCEPTANCE-DATETIME>(\d{14})", head)
     if match is None:
         return None
@@ -1542,9 +1605,9 @@ def fetch_recent_quote(ticker: str, *, range_: str = "5d") -> dict:
     here; `price_observation_from_recent_quote()` decides which single
     bar, if any, can be honestly labeled UNADJUSTED."""
     url = f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}?range={range_}&interval=1d"
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": YAHOO_USER_AGENT})
     with urllib.request.urlopen(req, timeout=30) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+        return json.loads(_read_at_most(resp, YAHOO_CHART_MAX_BYTES, url).decode("utf-8"))
 
 
 def price_observation_from_recent_quote(
@@ -1658,9 +1721,9 @@ def fetch_historical_daily_bars(ticker: str, *, period1: int, period2: int) -> d
     transformation happens here; `price_observations_from_historical_bars()`
     decides which bars are usable and on what adjustment basis."""
     url = f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}?period1={period1}&period2={period2}&interval=1d"
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": YAHOO_USER_AGENT})
     with urllib.request.urlopen(req, timeout=30) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+        return json.loads(_read_at_most(resp, YAHOO_CHART_MAX_BYTES, url).decode("utf-8"))
 
 
 def trading_sessions_from_historical_bars(quote_response: dict) -> tuple[dt.date, ...]:

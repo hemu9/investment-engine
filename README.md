@@ -249,10 +249,10 @@ On a fresh clone, the run ends `OK (skipped=N)`, where `N` is the number of `RES
 
 ### Live data
 
-`point_in_time/market_data.py` can fetch SEC XBRL company facts and daily price bars over the network. Nothing in the test suite or the example uses the network.
+`point_in_time/market_data.py` can fetch SEC XBRL company facts and daily price bars over the network. Nothing in the test suite or the example uses the network. No response is read past a fixed size limit.
 
-- **SEC.** SEC's fair-access policy requires a User-Agent that identifies you. The module ships with a placeholder (`SEC_USER_AGENT`); replace it with your own contact before making SEC requests.
-- **Yahoo Finance.** Daily price bars come from Yahoo Finance's chart endpoint (`query1.finance.yahoo.com`). It is unofficial and undocumented. Yahoo does not offer it as a supported API, and it can change or refuse requests without notice. Yahoo's terms of service govern access to it and use of its data. If you use the fetcher, complying with those terms is your responsibility. Do not commit or redistribute the data it fetches.
+- **SEC.** SEC's fair-access policy requires a User-Agent that identifies you. Set `IE_SEC_USER_AGENT` to your name or organisation and a contact e-mail address, for example `IE_SEC_USER_AGENT="Example Research research@example.org"`. SEC fetches refuse to run while it is unset or still the shipped placeholder.
+- **Yahoo Finance.** Daily price bars come from Yahoo Finance's chart endpoint (`query1.finance.yahoo.com`). It is unofficial and undocumented. Yahoo does not offer it as a supported API, and it can change or refuse requests without notice. The fetcher identifies itself honestly as `investment-engine` rather than imitating a browser, so Yahoo may refuse it. Yahoo's terms of service govern access to it and use of its data. If you use the fetcher, complying with those terms is your responsibility. Do not commit or redistribute the data it fetches.
 
 The tests include 126 daily closing prices and 2 adjusted closes for five tickers, taken from Yahoo Finance and kept unchanged as a small factual fixture. They are attributed in [`tests/point_in_time/test_market_data.py`](tests/point_in_time/test_market_data.py) and are not covered by this project's license. No further Yahoo data is committed; new price fixtures are synthetic.
 
