@@ -101,6 +101,47 @@ class Case2PromotedChangeCandidateTests(unittest.TestCase):
         self.assertEqual(brief.unresolved_trigger_items[0].queue_item.signal_id, outcome.candidate_id)
 
 
+class PerStagePointInTimeSemanticsTests(unittest.TestCase):
+    """Pins the run's real per-stage semantics, as daily_engine's module docstring now states them. This test does not
+    say the behaviour is desirable. Changing it is a point-in-time-semantics question for an RFC (public-maturity plan
+    D2; audit finding E1).
+
+    Change Discovery takes no `mode`: it reads RESEARCH_AS_OF(as_of) even in an OPERATIONAL_REPLAY run. So a fact
+    that was public by `as_of` but recorded by this system only afterwards (a backfill) is still used, and here it is
+    promoted. A faithful operational replay at `as_of` would not have seen it."""
+
+    def test_an_operational_replay_run_still_uses_a_fact_recorded_after_as_of(self) -> None:
+        from tests.orchestration.fixtures import add_definition
+
+        bundle = new_daily_engine_bundle()
+        build_grounded_thesis_version(
+            bundle, "TV-1", grounding_metric_id="REVENUE", grounding_change_family=ChangeFamily.DEMAND,
+            as_of=utc(2025, 1, 10),
+        )
+        add_definition(bundle["definitions"], "REVENUE", publicly_available_at=utc(2025, 4, 1))
+        for quarter, value, public, recorded in (("Q1", 100.0, utc(2025, 4, 1), utc(2025, 4, 1)),
+                                                  ("Q2", 130.0, utc(2025, 7, 1), utc(2025, 7, 5))):
+            bundle["documents"].add(make_document(
+                f"DOC-{quarter}", f"{quarter} filing", publicly_available_at=public, ingested_at=recorded,
+                recorded_at=recorded, source_type="EARNINGS_RELEASE",
+            ))
+            bundle["observations"].add(make_fact_observation(
+                f"OBS-{quarter}", "REVENUE", "COMPANY-1", value, effective_at=public, publicly_available_at=public,
+                ingested_at=recorded, recorded_at=recorded, source_id=f"DOC-{quarter}",
+            ))
+
+        # as_of is 2 July (see _run); OBS-Q2 was public on 1 July but recorded only on 5 July.
+        result = _run(bundle, mode=AsOfMode.OPERATIONAL_REPLAY, change_discovery_requests=(
+            ChangeDiscoveryRequest(company_id="COMPANY-1", security_id="SEC-1", metric_id="REVENUE", change_family=ChangeFamily.DEMAND),
+        ))
+
+        (outcome,) = result.change_discovery_outcomes
+        self.assertEqual(outcome.candidate_status, CandidateStatus.PROMOTED)
+        candidate = bundle["change_candidates"].get(outcome.candidate_id)
+        self.assertEqual(candidate.current_state.observation_id, "OBS-Q2")
+        self.assertGreater(bundle["observations"].get("OBS-Q2").recorded_at, utc(2025, 7, 2))
+
+
 class Case3ExpectedEventResolutionTests(unittest.TestCase):
     def test_valid_event_judgment_is_persisted_and_reaches_thesis_watch(self) -> None:
         bundle = new_daily_engine_bundle()
