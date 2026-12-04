@@ -322,6 +322,43 @@ class HeldCompaniesPointInTimeModeTests(unittest.TestCase):
         self.assertEqual(held_default, {"COMPANY-1"})
 
 
+class HeldCompaniesSnapshotSelectionTests(unittest.TestCase):
+    """Which snapshot counts as the latest depends on the mode. A snapshot that holds COMPANY-1 is followed by one that
+    holds only COMPANY-2. The later one is excluded until it is visible: RESEARCH reads its publicly_available_at,
+    OPERATIONAL_REPLAY its recorded_at."""
+
+    def _two_snapshots(self, *, second_published, second_recorded):
+        from investment_engine.portfolio.snapshot import InMemoryPortfolioSnapshotRepository, InMemoryPositionRepository, PortfolioSnapshot, Position
+        portfolio_snapshots = InMemoryPortfolioSnapshotRepository()
+        positions = InMemoryPositionRepository(portfolio_snapshots=portfolio_snapshots)
+        for snapshot_id, company_id, published, recorded in (
+            ("SNAP-1", "COMPANY-1", utc(2025, 1, 5), utc(2025, 1, 5)),
+            ("SNAP-2", "COMPANY-2", second_published, second_recorded),
+        ):
+            portfolio_snapshots.add(PortfolioSnapshot(
+                portfolio_snapshot_id=snapshot_id, run_id="fixture-run", methodology_version="methodology_v2.2",
+                snapshot_date=published.date(), publicly_available_at=published, ingested_at=recorded, recorded_at=recorded,
+            ))
+            positions.add(Position(
+                position_id=f"POS-{snapshot_id}", portfolio_snapshot_id=snapshot_id, company_id=company_id, security_id="SEC-1",
+                quantity=100.0, portfolio_weight=0.5, ingested_at=recorded, recorded_at=recorded,
+            ))
+        return dict(portfolio_snapshots=portfolio_snapshots, positions=positions)
+
+    def test_research_mode_ignores_a_snapshot_not_yet_public(self) -> None:
+        from investment_engine.thesis_watch.daily_brief import held_companies
+        repos = self._two_snapshots(second_published=utc(2025, 3, 1), second_recorded=utc(2025, 3, 1))
+        self.assertEqual(held_companies(utc(2025, 2, 1), mode=AsOfMode.RESEARCH, **repos), {"COMPANY-1"})
+        self.assertEqual(held_companies(utc(2025, 3, 2), mode=AsOfMode.RESEARCH, **repos), {"COMPANY-2"})
+
+    def test_operational_replay_ignores_a_snapshot_not_yet_recorded(self) -> None:
+        from investment_engine.thesis_watch.daily_brief import held_companies
+        # Public on 1 February but recorded by this system only on 1 March: invisible to a replay at 15 February.
+        repos = self._two_snapshots(second_published=utc(2025, 2, 1), second_recorded=utc(2025, 3, 1))
+        self.assertEqual(held_companies(utc(2025, 2, 15), mode=AsOfMode.OPERATIONAL_REPLAY, **repos), {"COMPANY-1"})
+        self.assertEqual(held_companies(utc(2025, 3, 2), mode=AsOfMode.OPERATIONAL_REPLAY, **repos), {"COMPANY-2"})
+
+
 class NoMutationOrPersistenceTests(unittest.TestCase):
     def test_no_repository_or_persistence_in_this_module(self) -> None:
         import importlib

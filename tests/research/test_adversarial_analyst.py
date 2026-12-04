@@ -446,6 +446,44 @@ class LLMBoundaryTests(unittest.TestCase):
         self.assertEqual(result.challenges[0].supporting_evidence_claim_ids, ())
 
 
+class ValidatorRelationshipPointInTimeTests(unittest.TestCase):
+    def test_a_validator_relationship_published_after_as_of_is_refused(self) -> None:
+        # RESEARCH_AS_OF: a relationship that was not yet public at as_of cannot inform a challenge dated as_of. The
+        # same relationship published before as_of is accepted, so the refusal comes from its publication time alone.
+        def run(published):
+            bundle = new_adversarial_bundle(lambda inputs: _output([_chal()]))
+            claim = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "Orders grew 20% QoQ.", publicly_available_at=utc(2025, 3, 1))
+            analysis = make_causal_analysis(bundle, "ANALYSIS-1", evidence_claim_id="CLAIM-1", as_of_time=utc(2025, 3, 1))
+            relationship = add_validator_relationship(bundle, "REL-1", "CLAIM-1", publicly_available_at=published)
+            return _challenge(bundle, analysis, claims=[claim], validator_relationships=[relationship], as_of=utc(2025, 3, 5))
+
+        self.assertEqual(len(run(utc(2025, 3, 1)).challenges), 1)
+        with self.assertRaisesRegex(AdversarialAnalysisValidationError, "not publicly available until"):
+            run(utc(2025, 3, 6))
+
+
+class UnknownFieldBoundaryTests(unittest.TestCase):
+    """A field the model may not supply is refused, never silently ignored. Each test first runs the same output
+    without the extra field, so the refusal is shown to come from that field alone."""
+
+    def _run(self, output):
+        bundle = new_adversarial_bundle(lambda inputs: output)
+        claim = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "Orders grew 20% QoQ.", publicly_available_at=utc(2025, 3, 1))
+        analysis = make_causal_analysis(bundle, "ANALYSIS-1", evidence_claim_id="CLAIM-1", as_of_time=utc(2025, 3, 1))
+        return _challenge(bundle, analysis, claims=[claim])
+
+    def test_a_top_level_recommendation_field_is_a_hard_validation_error(self) -> None:
+        self.assertEqual(len(self._run(_output([_chal()])).challenges), 1)
+        with self.assertRaises(AdversarialAnalysisValidationError):
+            self._run({**_output([_chal()]), "recommendation": "SELL"})
+
+    def test_an_unrecognized_field_on_a_challenge_rejects_that_challenge(self) -> None:
+        self.assertEqual(len(self._run(_output([_chal()])).challenges), 1)
+        result = self._run(_output([_chal(severity="FATAL")]))
+        self.assertEqual(result.challenges, ())
+        self.assertEqual([r.reason for r in result.rejected_items], [AdversarialRejectionReason.UNKNOWN_FIELD])
+
+
 class DeterminismTests(unittest.TestCase):
     def test_deterministic_validation_and_storage(self) -> None:
         bundle = new_adversarial_bundle(lambda inputs: _output([_chal()]))

@@ -217,6 +217,35 @@ class Case5DecisionLinkageTests(unittest.TestCase):
             self.assertFalse(any(forbidden in name for name in field_names), field_names)
 
 
+class DecisionLinkagePointInTimeTests(unittest.TestCase):
+    def test_a_decision_and_its_context_are_linked_only_once_each_was_recorded(self) -> None:
+        # OPERATIONAL_REPLAY semantics: a HumanDecision and its DecisionThesisContext are this system's own records,
+        # so each is linked only from its own recorded_at on. The decision and its context are recorded at different
+        # times, and each filter is checked on its own.
+        from investment_engine.decision.decision_thesis_context import DecisionThesisContext
+        from investment_engine.thesis_watch.attention_queue import decision_linkage_for_thesis_version
+
+        bundle = new_attention_queue_bundle()
+        build_ungrounded_thesis_version(bundle, "TV-1", as_of=utc(2025, 1, 10))
+        make_human_decision(bundle, "D-1", current_thesis_version_id="TV-1", as_of=utc(2025, 2, 1))
+        context_at = utc(2025, 3, 1)
+        bundle["decision_thesis_contexts"].add(DecisionThesisContext(
+            context_id="CTX-1", decision_id="D-1", run_id="fixture-run", methodology_version="methodology_v2.2",
+            company_id="COMPANY-1", security_id="SEC-1", variant_perception_assessment_id=None, expectations_map_id=None,
+            as_of_time=context_at, detected_at=context_at, ingested_at=context_at, recorded_at=context_at,
+        ))
+
+        def linkage(as_of):
+            return decision_linkage_for_thesis_version(
+                "TV-1", "COMPANY-1", human_decisions=bundle["human_decisions"],
+                decision_thesis_contexts=bundle["decision_thesis_contexts"], as_of=as_of,
+            )
+
+        self.assertEqual(linkage(utc(2025, 1, 20)), ((), ()))
+        self.assertEqual(linkage(utc(2025, 2, 15)), (("D-1",), ()))
+        self.assertEqual(linkage(utc(2025, 3, 2)), (("D-1",), ("CTX-1",)))
+
+
 class Case6GroupingTests(unittest.TestCase):
     """Several linked artifacts representing the same underlying change
     are grouped/deduplicated transparently."""

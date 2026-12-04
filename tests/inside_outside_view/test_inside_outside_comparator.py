@@ -485,6 +485,29 @@ class GroundingAndValidationTests(unittest.TestCase):
             )
 
 
+class UnknownFieldBoundaryTests(unittest.TestCase):
+    def test_an_unrecognized_field_on_a_disagreement_rejects_that_disagreement(self) -> None:
+        # Two disagreements, the second identical to the first plus one field the model may not supply (an attempt
+        # to quantify the gap). Only the first is stored, and the second is refused for that field, not ignored.
+        def run(extra):
+            output = _disagree_output("SYN-1-finding-1", "C1", "success_rate")
+            output["disagreements"].append({**output["disagreements"][0], **extra})
+            bundle = new_inside_outside_bundle(lambda inputs: output)
+            synthesis = make_minimal_synthesis(bundle, "SYN-1", finding_texts=("Demand appears durable.",))
+            _spec, result = _selected_pair(bundle, "SPEC-1")
+            return bundle["comparator"].compare(
+                research_synthesis_id=synthesis.synthesis_id, reference_class_selection_result_id=result.selection_result_id,
+                **_COMPARE_KWARGS,
+            )
+
+        accepted = run({})
+        self.assertEqual(len(accepted.comparison.disagreements), 2)
+
+        refused = run({"probability_gap": 0.4})
+        self.assertEqual(len(refused.comparison.disagreements), 1)
+        self.assertEqual([r.reason for r in refused.rejected_items], [ComparisonRejectionReason.UNKNOWN_FIELD])
+
+
 class StorageIntegrityTests(unittest.TestCase):
     def test_storage_rejects_a_comparison_whose_company_id_does_not_match_its_synthesis(self) -> None:
         bundle = new_inside_outside_bundle(lambda inputs: _agree_output())

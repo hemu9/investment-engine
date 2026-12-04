@@ -617,6 +617,66 @@ class LLMBoundaryTests(unittest.TestCase):
         self.assertEqual(result.analysis.possible_causes[0].edges[0].confidence, 0.5)
 
 
+class UnknownFieldBoundaryTests(unittest.TestCase):
+    """A field the model may not supply is refused at every level of its output, never silently ignored. Each test
+    first runs the same output without the extra field, so the refusal is shown to come from that field alone."""
+
+    def _run(self, output, *, event_repricing=None):
+        bundle = new_causal_bundle(lambda inputs: output)
+        claim = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "text", publicly_available_at=utc(2025, 1, 1))
+        if event_repricing is not None:
+            bundle["event_repricings"].add(event_repricing)
+        return _analyze(bundle, claims=[claim], event_repricing=event_repricing, as_of=utc(2025, 1, 2))
+
+    @staticmethod
+    def _unknown_field_locations(result):
+        return [r.location for r in result.rejected_items if r.reason == CausalRejectionReason.UNKNOWN_FIELD]
+
+    def test_an_unrecognized_top_level_field_is_a_hard_validation_error(self) -> None:
+        self.assertEqual(self._run(dict(_EMPTY_OUTPUT)).analysis.possible_causes, ())
+        with self.assertRaises(CausalAnalysisValidationError):
+            self._run({**_EMPTY_OUTPUT, "confidence_floor": 0.9})
+
+    def test_an_unrecognized_field_on_a_possible_cause_rejects_that_cause(self) -> None:
+        cause = _one_edge_cause("cause-A", evidence_ids=["CLAIM-1"])
+        accepted = self._run({**_EMPTY_OUTPUT, "possible_causes": [cause]})
+        self.assertEqual(len(accepted.analysis.possible_causes), 1)
+        self.assertEqual(self._unknown_field_locations(accepted), [])
+
+        refused = self._run({**_EMPTY_OUTPUT, "possible_causes": [{**cause, "verified_by_management": True}]})
+        self.assertEqual(refused.analysis.possible_causes, ())
+        self.assertEqual(self._unknown_field_locations(refused), ["possible_causes[0]"])
+
+    def test_an_unrecognized_field_on_a_causal_edge_rejects_that_edge(self) -> None:
+        accepted = self._run({**_EMPTY_OUTPUT, "possible_causes": [_one_edge_cause("cause-A", evidence_ids=["CLAIM-1"])]})
+        self.assertEqual(len(accepted.analysis.possible_causes[0].edges), 1)
+
+        refused = self._run({**_EMPTY_OUTPUT, "possible_causes": [
+            _one_edge_cause("cause-A", evidence_ids=["CLAIM-1"], independently_confirmed=True)]})
+        self.assertFalse(any(cause.edges for cause in refused.analysis.possible_causes))
+        self.assertEqual(len(self._unknown_field_locations(refused)), 1)
+
+    def test_repricing_evidence_accepts_a_role_and_nothing_the_event_repricing_itself_decides(self) -> None:
+        # Only `role` may come from the model; interpretability is copied from the real EventRepricing. A model that
+        # tries to declare a contaminated return CLEAN is refused rather than having the extra field ignored.
+        def output(repricing_evidence):
+            return {**_EMPTY_OUTPUT, "possible_causes": [_one_edge_cause(
+                "cause-A", from_node="ORDERS", to_node="STOCK_PRICE", evidence_ids=["CLAIM-1"], confidence=0.3,
+                falsifier="f", repricing_evidence=repricing_evidence)]}
+
+        er = make_event_repricing(
+            "ER-1", evaluation_as_of=utc(2025, 1, 1), economic_interpretability=EconomicInterpretabilityStatus.CONTAMINATED,
+            overlapping_event_reference_ids=("OTHER-EVENT",),
+        )
+        accepted = self._run(output({"role": "CONTEXTUAL_ONLY"}), event_repricing=er)
+        self.assertEqual(accepted.analysis.possible_causes[0].edges[0].repricing_evidence.role,
+                         RepricingEvidenceRole.CONTEXTUAL_ONLY)
+
+        refused = self._run(output({"role": "CONTEXTUAL_ONLY", "economic_interpretability": "CLEAN"}), event_repricing=er)
+        self.assertFalse(any(cause.edges for cause in refused.analysis.possible_causes))
+        self.assertEqual(len(self._unknown_field_locations(refused)), 1)
+
+
 class DeterminismAndInvariantTests(unittest.TestCase):
     def test_deterministic_validation_across_two_independent_runs(self) -> None:
         def make_fn():
