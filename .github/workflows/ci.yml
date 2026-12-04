@@ -1,0 +1,108 @@
+# Public CI. It needs no private data, credentials or restricted corpora.
+# Security posture: read-only token, actions pinned to full commit SHAs (Dependabot
+# keeps them current), no pull_request_target, no persisted credentials, no secrets.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: tests (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install the package (no runtime dependencies)
+        run: python -m pip install --disable-pip-version-check -e .
+      - name: Byte-compile all Python files
+        run: python -m compileall -q src tests tools diagnostics
+      - name: Import every module with warnings as errors
+        run: python -W error tools/ci/import_all.py
+      - name: Confirm network access is blocked for the test run
+        env:
+          PYTHONPATH: tools/ci/netblock
+        run: |
+          python -c "import socket; assert socket.IE_NETWORK_BLOCKED"
+          if python -c "import socket; socket.create_connection(('example.com', 443), timeout=5)"; then
+            echo "network access was NOT blocked"; exit 1
+          fi
+      - name: Tests by category (network blocked; restricted-data tests skip visibly)
+        env:
+          PYTHONPATH: tools/ci/netblock
+        run: python tools/run_tests.py
+
+  package:
+    name: build and install the wheel
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - name: Build sdist and wheel
+        run: |
+          python -m pip install --disable-pip-version-check "build==1.6.1"
+          python -m build --outdir dist .
+      - name: Install the wheel into a clean environment and import it
+        run: |
+          python -m venv "$RUNNER_TEMP/wheel-venv"
+          "$RUNNER_TEMP/wheel-venv/bin/pip" install --disable-pip-version-check dist/*.whl
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/wheel-venv/bin/python" -W error -c "import investment_engine, investment_engine.point_in_time, investment_engine.orchestration; print(investment_engine.__file__)"
+
+  diagnostics:
+    name: reproduce public diagnostics
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - run: python -m pip install --disable-pip-version-check -e .
+      - name: Re-run offline diagnostics and compare their committed outputs byte for byte
+        run: python tools/ci/reproduce_diagnostics.py
+
+  public-hygiene:
+    name: public hygiene (no personal or machine identity)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - name: Check the pull request's commits and added lines
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python tools/public_hygiene.py --base "$BASE_SHA" --head "$HEAD_SHA"
