@@ -523,6 +523,48 @@ class MissingPeriodIdentityStoreTests(unittest.TestCase):
         self.assertEqual(bundle["observations"].research_as_of("REVENUE", "MERCK", utc(2030, 1, 1)), ())
 
 
+class SecurityIdFromThesisPointInTimeTests(unittest.TestCase):
+    def test_a_thesis_version_recorded_after_as_of_cannot_supply_the_security_id(self) -> None:
+        # The fallback reads this system's own ThesisVersion records, filtered on recorded_at (OPERATIONAL_REPLAY
+        # semantics). Before the thesis version is recorded the security is unknown and reported as such; once it
+        # is recorded, the same observation produces a request.
+        from investment_engine.orchestration.daily_input_acquisition import (
+            StructuredMetricAcquisitionOutcome,
+            change_discovery_requests_from_new_observations,
+        )
+
+        bundle = new_daily_engine_bundle()
+        build_grounded_thesis_version(bundle, "TV-1", as_of=utc(2025, 1, 10), company_id="MERCK", security_id="MRK")
+        add_definition(bundle["definitions"], "REVENUE", publicly_available_at=utc(2025, 1, 1))
+        bundle["documents"].add(make_document(
+            "REVENUE-DOC", "FY2024 filing", publicly_available_at=utc(2025, 1, 2), ingested_at=utc(2025, 1, 2),
+            recorded_at=utc(2025, 1, 2),
+        ))
+        bundle["observations"].add(make_fact_observation(
+            "REVENUE-OBS", "REVENUE", "MERCK", 55000000000.0, effective_at=utc(2024, 12, 31),
+            publicly_available_at=utc(2025, 1, 2), ingested_at=utc(2025, 1, 2), recorded_at=utc(2025, 1, 2),
+            source_id="REVENUE-DOC",
+        ))
+        outcome = StructuredMetricAcquisitionOutcome(
+            company_id="MERCK", cik=_MERCK_CIK, outcome=RequestOutcomeStatus.CREATED, new_observation_ids=("REVENUE-OBS",),
+            skipped=(), failure_category=None, failure_message=None,
+        )
+
+        def requests(as_of):
+            return change_discovery_requests_from_new_observations(
+                [outcome], metric_observations=bundle["observations"], metric_id_to_change_family=_METRIC_FAMILY,
+                thesis_versions=bundle["thesis_versions"], as_of=as_of,
+            )
+
+        before, unmapped = requests(utc(2025, 1, 5))
+        self.assertEqual(before, ())
+        self.assertEqual(unmapped, ("REVENUE (no known security_id for 'MERCK')",))
+
+        after, unmapped = requests(utc(2025, 1, 11))
+        self.assertEqual([(r.company_id, r.security_id, r.metric_id) for r in after], [("MERCK", "MRK", "REVENUE")])
+        self.assertEqual(unmapped, ())
+
+
 class Case11HistoricalReplayTests(unittest.TestCase):
     def test_t1_acquisition_excludes_t2_information(self) -> None:
         """The live fetch functions have no "as of" capability at all

@@ -302,6 +302,30 @@ class DisagreementPreservationTests(unittest.TestCase):
         self.assertNotIn("resolved_in_favor_of", field_names)
 
 
+class ValidatorRelationshipPointInTimeTests(unittest.TestCase):
+    def test_a_supplied_relationship_record_published_after_as_of_is_refused(self) -> None:
+        # RESEARCH_AS_OF. The repository will not store an assessment dated before a relationship it cites, so with
+        # consistent stored records this guard is reached only when the caller passes a different record under the
+        # same relationship id, such as a later restatement. That record must still be refused if it was not yet
+        # public at as_of. The same call with the record the assessment cited is accepted.
+        bundle = new_synthesis_bundle(lambda inputs: _output([_finding(supporting_validator_relationship_ids=["REL-1"])]))
+        claim = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "Orders grew 20% QoQ.", publicly_available_at=utc(2025, 3, 1))
+        analysis = make_causal_analysis(bundle, "ANALYSIS-1", evidence_claim_id="CLAIM-1", as_of_time=utc(2025, 3, 1))
+        relationship = add_validator_relationship(bundle, "REL-1", "CLAIM-1", publicly_available_at=utc(2025, 3, 1))
+        validation_assessment = make_external_validation_assessment(bundle, "VAL-1", relationship_ids=("REL-1",),
+                                                                    as_of_time=utc(2025, 3, 2))
+
+        def run(record, run_id):
+            return _synthesize(bundle, analysis, claims=[claim], external_validation_assessment=validation_assessment,
+                               validator_relationships=[record], as_of=utc(2025, 3, 10), run_id=run_id)
+
+        self.assertEqual(len(run(relationship, "run-cited").synthesis.findings), 1)
+        later = utc(2025, 3, 11)
+        restated = dataclasses.replace(relationship, publicly_available_at=later, ingested_at=later, recorded_at=later)
+        with self.assertRaisesRegex(ResearchSynthesisValidationError, "not publicly available until"):
+            run(restated, "run-restated")
+
+
 class UnknownFieldBoundaryTests(unittest.TestCase):
     """A field the model may not supply is refused, never silently ignored. Each test first runs the same output
     without the extra field, so the refusal is shown to come from that field alone."""
