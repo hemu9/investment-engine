@@ -4,9 +4,18 @@ Loaded automatically when this directory is on PYTHONPATH (Python imports
 `sitecustomize` at start-up). Any test that tries to reach the network
 fails loudly, so NETWORK stays an explicit category (tests/categories.py)
 rather than a hidden dependency. Local Unix-domain sockets are unaffected.
+
+With IE_CI_PURE_PYTHON_DECIMAL=1 it also makes `decimal` use CPython's
+pure-Python fallback, as an interpreter built without libmpdec does, so
+that code relying on the C implementation's behaviour fails in CI.
 """
 
+import os
 import socket
+import sys
+
+if os.environ.get("IE_CI_PURE_PYTHON_DECIMAL") == "1":
+    sys.modules["_decimal"] = None  # `import decimal` then falls back to _pydecimal
 
 _INET = {socket.AF_INET, socket.AF_INET6}
 _original_connect = socket.socket.connect

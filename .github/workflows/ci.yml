@@ -18,13 +18,19 @@ concurrency:
 
 jobs:
   tests:
-    name: tests (Python ${{ matrix.python }})
+    name: tests (Python ${{ matrix.python }}${{ matrix.decimal != 'default' && format(', {0} decimal', matrix.decimal) || '' }})
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
         python: ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
+        decimal: ["default"]
+        include:
+          # One extra job: CPython built without libmpdec falls back to the pure-Python `decimal`, so run the suite
+          # that way too. (It overrides `decimal`, so GitHub adds a job rather than changing the 3.14 one.)
+          - python: "3.14"
+            decimal: pure-Python
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -38,10 +44,12 @@ jobs:
         run: python -m compileall -q src tests tools diagnostics
       - name: Import every module with warnings as errors
         run: python -W error tools/ci/import_all.py
-      - name: Confirm network access is blocked for the test run
+      - name: Confirm network access is blocked for the test run, and show the decimal implementation
         env:
           PYTHONPATH: tools/ci/netblock
+          IE_CI_PURE_PYTHON_DECIMAL: ${{ matrix.decimal == 'pure-Python' && '1' || '' }}
         run: |
+          python -c "import decimal, sys; print('decimal:', 'C (libmpdec)' if sys.modules.get('_decimal') else 'pure-Python (_pydecimal)')"
           python -c "import socket; assert socket.IE_NETWORK_BLOCKED"
           if python -c "import socket; socket.create_connection(('example.com', 443), timeout=5)"; then
             echo "network access was NOT blocked"; exit 1
@@ -49,6 +57,7 @@ jobs:
       - name: Tests by category (network blocked; restricted-data tests skip visibly)
         env:
           PYTHONPATH: tools/ci/netblock
+          IE_CI_PURE_PYTHON_DECIMAL: ${{ matrix.decimal == 'pure-Python' && '1' || '' }}
         run: python tools/run_tests.py
 
   package:

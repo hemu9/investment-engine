@@ -345,6 +345,43 @@ class NumericTokenTests(unittest.TestCase):
             canonical_decimal("NaN")
 
 
+class CanonicalDecimalImplementationIndependenceTests(unittest.TestCase):
+    """CPython built without libmpdec falls back to the pure-Python `decimal` (`_pydecimal`), which converts digit
+    strings through `int()` and so is subject to CPython's integer-string limit (4,300 digits by default). GitHub's
+    Python 3.15 is such a build. `canonical_decimal` must give the same exact text under either implementation."""
+
+    def under_pure_python_decimal(self):
+        import _pydecimal
+        from unittest import mock
+        from investment_engine.point_in_time import period_identity
+        return mock.patch.object(period_identity, "decimal", _pydecimal)
+
+    def test_long_json_numbers_are_exact_under_the_pure_python_decimal(self) -> None:
+        cases = {
+            "1e-5000": "0." + "0" * 4999 + "1",
+            "-12.5e-4400": "-0." + "0" * 4398 + "125",
+            "0." + "3" * 4301: "0." + "3" * 4301,
+            "9" * 9000: "9" * 9000,
+            "-" + "1" * 5000 + "." + "2" * 5000 + "00e-3": "-" + "1" * 4997 + "." + "111" + "2" * 5000,
+        }
+        for text, expected in cases.items():
+            with self.subTest(text=text[:24]):
+                self.assertEqual(canonical_decimal(text), expected)
+                with self.under_pure_python_decimal():
+                    self.assertEqual(canonical_decimal(text), expected)
+
+    def test_other_numeric_text_is_still_read_by_the_decimal_module(self) -> None:
+        cases = {" 1": "1", "1_0": "10", "+1": "1", ".5": "0.5", "5.": "5", "1e0000000005": "100000"}
+        for text, expected in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual(canonical_decimal(text), expected)
+                with self.under_pure_python_decimal():
+                    self.assertEqual(canonical_decimal(text), expected)
+        for text in ("inf", "NaN", "abc", "1e9999999999999999999"):
+            with self.subTest(text=text), self.assertRaises((ValueError, ArithmeticError)):
+                canonical_decimal(text)
+
+
 class CrossCuttingTests(unittest.TestCase):
     def test_case_41_records_follow_both_point_in_time_modes(self) -> None:
         bundle = new_bundle()
