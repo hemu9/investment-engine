@@ -30,6 +30,10 @@ from investment_engine.evaluation.corpus_v2.extraction import (
     validate_extraction,
 )
 from investment_engine.point_in_time.documents import RawDocumentContent
+from tests.categories import EXPERIMENTAL
+
+# Integrity checks on a specific preregistered research record (Corpus V2); see tests/categories.py.
+__test_category__ = EXPERIMENTAL
 
 DOCUMENT = (
     "ACME REPORTS FOURTH QUARTER RESULTS. Fourth quarter orders were up 12% year over year. "

@@ -60,6 +60,11 @@ from investment_engine.research_timing.rejected_idea_audit import SamplingMethod
 
 from tests.evaluation.corpus_cases import build_corpus
 from tests.evaluation.corpus_cases_bridge import build_bridge_variant_cases
+from tests.categories import requires_corpus_v1
+from tests.categories import EXPERIMENTAL
+
+# Integrity checks on a specific preregistered research record (Corpus V2); see tests/categories.py.
+__test_category__ = EXPERIMENTAL
 
 # CORPUS-V2-PREREGISTRATION-002 (audit M1 amendment of -001; see module docstring).
 _PREREGISTRATION_ID = "CORPUS-V2-PREREGISTRATION-002"
@@ -123,16 +128,19 @@ class ExposureAuditTests(unittest.TestCase):
         self.assertEqual(len(DJIA_30_AS_OF_2023_12_31), 30)
         self.assertEqual(len(set(DJIA_30_AS_OF_2023_12_31)), 30)
 
+    @requires_corpus_v1
     def test_corpus_v1_exposure_is_all_ten_companies_not_only_the_development_overlap(self) -> None:
         self.assertEqual(CORPUS_V1_EXPOSED_COMPANY_IDS, frozenset({"AMGN", "DOW", "HD", "HON", "JNJ", "JPM", "MCD", "TRV", "UNH", "WMT"}))
         self.assertFalse(CORPUS_V1_EXPOSED_COMPANY_IDS.issubset(_development_excluded_company_ids()))
 
+    @requires_corpus_v1
     def test_mrk_is_excluded_despite_no_textual_match_with_the_development_corpus(self) -> None:
         self.assertIn("MERCK", _development_excluded_company_ids())
         self.assertNotIn("MRK", _development_excluded_company_ids())
         eligible = eligible_djia30_company_ids(additional_excluded_company_ids=_development_excluded_company_ids())
         self.assertNotIn("MRK", eligible)
 
+    @requires_corpus_v1
     def test_eligible_population_is_exactly_eighteen_companies(self) -> None:
         eligible = eligible_djia30_company_ids(additional_excluded_company_ids=_development_excluded_company_ids())
         self.assertEqual(
@@ -152,6 +160,7 @@ class PopulationSourceIntegrityTests(unittest.TestCase):
         self.assertEqual(params, ["preregistration", "draw_id", "drawn_at", "recorded_at"])
         self.assertNotIn("eligible_company_ids", params)
 
+    @requires_corpus_v1
     def test_eligible_population_is_derived_from_djia30_minus_preregistration_exclusions(self) -> None:
         draw = construct_corpus_v2_selection_draw(
             preregistration=_real_preregistration(), draw_id="DRAW-001", drawn_at=_DRAWN_AT, recorded_at=_DRAWN_AT,
@@ -159,6 +168,7 @@ class PopulationSourceIntegrityTests(unittest.TestCase):
         expected = tuple(sorted(t for t in DJIA_30_AS_OF_2023_12_31 if t not in _full_excluded_company_ids()))
         self.assertEqual(draw.eligible_company_ids, expected)
 
+    @requires_corpus_v1
     def test_a_hand_picked_population_cannot_be_substituted(self) -> None:
         # There is no parameter through which to try this on the real construction
         # function (confirmed above); directly constructing CorpusV2SelectionDraw
@@ -174,6 +184,7 @@ class PopulationSourceIntegrityTests(unittest.TestCase):
                 drawn_at=_DRAWN_AT, recorded_at=_DRAWN_AT,
             )
 
+    @requires_corpus_v1
     def test_draw_re_validates_population_against_preregistration_on_every_construction(self) -> None:
         # Even a population that IS internally hash-consistent, but does not match
         # what THIS preregistration's own excluded_company_ids implies, is rejected.
@@ -209,6 +220,7 @@ class BlindnessTerminologyTests(unittest.TestCase):
             self.assertNotIn(forbidden, source)
 
 
+@requires_corpus_v1
 class WindowMaturityTests(unittest.TestCase):
     def test_window_has_not_elapsed_yet(self) -> None:
         prereg = _real_preregistration()
@@ -227,6 +239,7 @@ class WindowMaturityTests(unittest.TestCase):
         self.assertGreaterEqual(prereg.reporting_window_start, prereg.preregistered_at)
 
 
+@requires_corpus_v1
 class ProspectiveWindowInvariantTests(unittest.TestCase):
     """Audit M1: a prospectively preregistered VALIDATION window must not
     begin before its own preregistration -- enforced at construction."""
@@ -262,6 +275,7 @@ class ProspectiveWindowInvariantTests(unittest.TestCase):
         self.assertEqual(original_inputs["unallocated_reserve_sample_size_target"], 8)
 
 
+@requires_corpus_v1
 class FrozenCorpusV2DrawTests(unittest.TestCase):
     """Locks in the real, reproducible Corpus V2 selection draw --
     VALIDATION selection is unchanged from the prior revision (its
@@ -307,6 +321,7 @@ class FrozenCorpusV2DrawTests(unittest.TestCase):
         self.assertEqual(first.unallocated_reserve_company_ids, second.unallocated_reserve_company_ids)
 
 
+@requires_corpus_v1
 class PreregistrationValidationTests(unittest.TestCase):
     def test_reporting_window_start_must_precede_end(self) -> None:
         import dataclasses

@@ -31,12 +31,14 @@ from investment_engine.evaluation.bridge_security_mapping import (
 
 from tests.evaluation.corpus_cases_bridge import build_bridge_variant_cases_with_bundle
 from tests.evaluation.fixtures_corpus import real_evidence_source_for_corpus_v1
+from tests.categories import requires_corpus_v1
 
 
 def utc(year: int, month: int, day: int, hour: int = 0, minute: int = 0, second: int = 0) -> dt.datetime:
     return dt.datetime(year, month, day, hour, minute, second, tzinfo=dt.timezone.utc)
 
 
+@requires_corpus_v1
 class RealBridgeCandidateMappingTests(unittest.TestCase):
     """Runs the real mapping construction against the real, unmodified 3
     bridge candidates -- of which only MCD-T2 is still a comparison after
@@ -127,6 +129,7 @@ class RealBridgeCandidateMappingTests(unittest.TestCase):
         self.assertNotIn("sector", source.lower())
 
 
+@requires_corpus_v1
 class MappingConstructionFailsClosedTests(unittest.TestCase):
     """Direct, synthetic unit tests of the refusal paths -- never a silent,
     partially-built mapping. Vehicle: MCD-T2, the bridge candidate that is
@@ -243,6 +246,7 @@ class BridgeCandidateSecurityMappingInvariantTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             RealEvidenceSource(**kwargs, disclosure_role="ISSUER_PRIMARY_DISCLOSURE")
 
+    @requires_corpus_v1
     def test_corpus_v1_sources_are_declared_issuer_primary_disclosures(self) -> None:
         # Grounded in the corpus's own documented construction (fixtures_corpus.py
         # docstring): every corpus_v1 document is a primary-source earnings release.

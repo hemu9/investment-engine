@@ -34,6 +34,10 @@ from investment_engine.research_timing.timing import EvidenceAvailabilityPrecisi
 from tests.evaluation.corpus_v2.fixtures import BINDING, OTHER_BINDING, utc
 from tests.evaluation.corpus_v2.test_cases_and_screening import T_EVAL, _comparable_sales, _run
 from tests.repricing.fixtures import add_price, new_engine_bundle
+from tests.categories import EXPERIMENTAL
+
+# Integrity checks on a specific preregistered research record (Corpus V2); see tests/categories.py.
+__test_category__ = EXPERIMENTAL
 
 LABELLER = "primary-labeller"
 SECOND = "second-labeller"

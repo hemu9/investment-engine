@@ -39,6 +39,7 @@ from tests.orchestration.fixtures import (
     utc,
 )
 from tests.repricing.fixtures import new_engine_bundle as new_repricing_engine_bundle
+from tests.categories import requires_corpus_v1
 
 _TEST_CONVENTION = TEN_PERCENT_TEST_MATERIALITY_RULE.descriptor
 _REQUEST = ChangeDiscoveryRequest(company_id="CO-1", security_id="SEC-1", metric_id="REVENUE", change_family=ChangeFamily.DEMAND)
@@ -166,6 +167,7 @@ class NoUnnamedRuleTests(unittest.TestCase):
             IdentifiedMaterialityRule(descriptor="ID", rule=ten_percent_materiality_rule)
 
 
+@requires_corpus_v1
 class DevelopmentCorpusRuleReportTests(unittest.TestCase):
     def test_the_metrics_report_which_development_cases_ran_under_the_test_convention(self) -> None:
         # Pre-correction these nine cases' metrics carried no trace of the fact that five of

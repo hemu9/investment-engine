@@ -83,6 +83,7 @@ from tests.point_in_time.test_market_data import (
     SPY_HISTORICAL_CLOSE,
     SPY_HISTORICAL_TIMESTAMPS,
 )
+from tests.categories import requires_corpus_v1
 
 
 def utc(year: int, month: int, day: int, hour: int = 0, minute: int = 0, second: int = 0) -> dt.datetime:
@@ -196,6 +197,7 @@ class _CorpusFixture(unittest.TestCase):
         )
 
 
+@requires_corpus_v1
 class RealCorpusBenchmarkBTests(_CorpusFixture):
     """Runs Benchmark B against the real, unmodified 13-case DEVELOPMENT
     corpus -- the same corpus Benchmark A's own `RealCorpusUnchangedTests`
@@ -388,6 +390,7 @@ class RealCorpusBenchmarkBTests(_CorpusFixture):
         self.assertNotIn("ValidationSelection", source)
 
 
+@requires_corpus_v1
 class FirstDisclosureAnchorTests(_CorpusFixture):
     """Audit H1 regression: an XBRL fact's filing-acceptance instant is a
     LATEST availability bound, never treated as the market-reaction event
@@ -501,6 +504,7 @@ class FirstDisclosureAnchorTests(_CorpusFixture):
         )
 
 
+@requires_corpus_v1
 class PrimaryDisclosureSecurityIdentityTests(unittest.TestCase):
     """Audit F2 regression: on the identity path, the verified primary
     disclosure must belong to the very security being repriced. Built
@@ -678,6 +682,7 @@ class BenchmarkBRepricingInvariantTests(unittest.TestCase):
             )
 
 
+@requires_corpus_v1
 class PartitionInvariantTests(unittest.TestCase):
     """Mirrors `compare_benchmark_a_across_cases`'s own hard
     single-partition invariant: Benchmark B must reject the same way."""

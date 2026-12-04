@@ -171,19 +171,26 @@ pip install -e .
 
 ### Running the tests
 
-The suite uses the standard library's `unittest`:
+The suite uses the standard library's `unittest`. From the repository root:
 
 ```bash
-python -m unittest discover -s tests -t .
+python tools/run_tests.py
 ```
 
-Without installing, put `src` on the path instead:
+This runs the same tests as `python -m unittest discover -s tests -t .` and then prints a summary per test category. Without installing, put `src` on the path instead: `PYTHONPATH=src python3 tools/run_tests.py`.
 
-```bash
-PYTHONPATH=src python3 -m unittest discover -s tests -t .
-```
+Every test belongs to one of four categories. They are defined in [`tests/categories.py`](tests/categories.py), and the summary prints the current count for each.
 
-Some evaluation tests replay a historical corpus stored under `data/corpus_v1/`. That directory is git-ignored because it contains third-party copyrighted source text; only manifests and metric summaries derived from it are committed under `docs/`. On a fresh clone those tests fail with `FileNotFoundError: data/corpus_v1/manifest.json`, and every other test passes. With the corpus present, all 2,775 tests pass.
+| Category | Runs on a fresh clone? | What it is |
+|---|---|---|
+| `PUBLIC` | Yes, offline | Most of the suite. |
+| `EXPERIMENTAL` | Yes, offline | Integrity checks on the Corpus V2 preregistration records. |
+| `RESTRICTED-DATA` | No. Skipped, with the reason printed | Tests that replay the historical corpus in `data/corpus_v1/`. |
+| `NETWORK` | — | None today. CI blocks network access, so an accidental network dependency fails. |
+
+`data/corpus_v1/` is git-ignored because it contains third-party copyrighted source text. Only summaries derived from it, such as per-document hashes and metric tables, are committed under `docs/`.
+
+On a fresh clone, the run ends `OK (skipped=N)`, where `N` is the number of `RESTRICTED-DATA` tests. A skipped test did not run, and it is not a pass. If you have the corpus, those tests run as well. To point at a corpus in another location, set `IE_CORPUS_V1_DIR`. To make a missing corpus fail the run instead of being skipped, set `IE_REQUIRE_RESTRICTED_DATA=1`; use this before relying on any restricted-data result.
 
 ### Live data
 

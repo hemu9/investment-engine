@@ -55,6 +55,7 @@ from tests.orchestration.fixtures import (
 )
 from tests.orchestration.test_daily_input_acquisition import FakeXbrlFetcher
 from tests.point_in_time.test_market_data import REAL_ACCEPTED_AT, REAL_REVENUE_ANNUAL_AND_QUARTERLY_RESPONSE
+from tests.categories import requires_corpus_v1
 
 _MERCK_CIK = 310158
 
@@ -210,6 +211,7 @@ def _with_change_discovery_and_brief(base_run_result, *, change_discovery_outcom
     return dataclasses.replace(base_run_result, run_result=new_run_result)
 
 
+@requires_corpus_v1
 class BenchmarkADefinitionTests(unittest.TestCase):
     def setUp(self) -> None:
         self._base = build_corpus()[2][1]  # CASE-MERCK-SUCCESS's real HistoricalCaseRunResult
@@ -247,6 +249,7 @@ class BenchmarkADefinitionTests(unittest.TestCase):
         self.assertEqual(compare_benchmark_a_to_full_engine(run_result), compare_benchmark_a_to_full_engine(run_result))
 
 
+@requires_corpus_v1
 class ComparisonCategoryTests(unittest.TestCase):
     def setUp(self) -> None:
         self._base = build_corpus()[2][1]
@@ -567,6 +570,7 @@ class SameTemporalUnitTests(unittest.TestCase):
         self.assertEqual(t2.carried_forward_signal_ids, ("RES-1-EVENT",))
 
 
+@requires_corpus_v1
 class PartitionInvariantTests(unittest.TestCase):
     def test_mixed_partitions_are_rejected(self) -> None:
         base_case, base_result = build_corpus()[2]
@@ -597,6 +601,7 @@ class NoScoringFieldTests(unittest.TestCase):
         )
 
 
+@requires_corpus_v1
 class RealCorpusUnchangedTests(unittest.TestCase):
     """Locks in the real, current comparison result across all 13
     DEVELOPMENT cases -- both as a regression guard and as this task's
@@ -634,6 +639,7 @@ class RealCorpusUnchangedTests(unittest.TestCase):
         self.assertEqual(len(neither_cases), 10)
 
 
+@requires_corpus_v1
 class EnrichmentTests(unittest.TestCase):
     """Filtering (BenchmarkAComparison) and enrichment
     (ChangeCandidateEnrichment) are a real, separate distinction:
@@ -699,6 +705,7 @@ class EnrichmentTests(unittest.TestCase):
             self.assertFalse(any(forbidden in name for name in field_names), f"found a {forbidden!r}-like field: {field_names}")
 
 
+@requires_corpus_v1
 class ResearchOutputTests(unittest.TestCase):
     """Research outputs are reported at the case level, never
     force-matched to a ChangeCandidate id -- ResearchQuestion has no
@@ -764,6 +771,7 @@ class ResearchOutputTests(unittest.TestCase):
         self.assertNotIn("open_research_item_id", ori_fields)
 
 
+@requires_corpus_v1
 class ExpectedEventRemainsFullEngineOnlyTests(unittest.TestCase):
     def test_expected_event_signal_is_not_converted_into_benchmark_a(self) -> None:
         base = build_corpus()[2][1]
@@ -797,6 +805,7 @@ class ExistingComparisonUnchangedTests(unittest.TestCase):
             ),
         )
 
+    @requires_corpus_v1
     def test_all_13_cases_still_run_and_produce_the_same_filtering_result(self) -> None:
         results = [r for _, r in build_corpus()] + [r for _, r in build_bridge_variant_cases()]
         comparisons = compare_benchmark_a_across_cases(results)
@@ -810,6 +819,7 @@ class EvidenceProvenanceSurvivesTests(unittest.TestCase):
     inputs must survive onto Benchmark A's own output -- read off the
     case, never defaulted."""
 
+    @requires_corpus_v1
     def test_every_development_comparison_states_its_synthetic_or_fixture_derived_basis(self) -> None:
         results = [r for _, r in build_corpus()] + [r for _, r in build_bridge_variant_cases()]
         comparisons = compare_benchmark_a_across_cases(results)
@@ -823,6 +833,7 @@ class EvidenceProvenanceSurvivesTests(unittest.TestCase):
             {"CASE-MERCK-SUCCESS", "CASE-DOW-NARRATIVE-NUANCE", "CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2"},
         )
 
+    @requires_corpus_v1
     def test_provenance_is_copied_from_the_case_not_defaulted(self) -> None:
         base = build_corpus()[2][1]
         genuine_case = dataclasses.replace(
@@ -833,6 +844,7 @@ class EvidenceProvenanceSurvivesTests(unittest.TestCase):
         self.assertIs(genuine.evidence_provenance, CaseEvidenceProvenance.GENUINE_HISTORICAL)
         self.assertIs(synthetic.evidence_provenance, CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED)
 
+    @requires_corpus_v1
     def test_enrichment_and_research_outputs_carry_the_cases_provenance(self) -> None:
         # The remaining Benchmark A outputs never shed the label either.
         results = dict(build_bridge_variant_cases())
@@ -853,6 +865,7 @@ class EvidenceProvenanceSurvivesTests(unittest.TestCase):
 
 
 class PartitionAndPitStillHoldTests(unittest.TestCase):
+    @requires_corpus_v1
     def test_all_13_cases_remain_development(self) -> None:
         cases = [c for c, _ in build_corpus()] + [c for c, _ in build_bridge_variant_cases()]
         self.assertEqual(len(cases), 13)

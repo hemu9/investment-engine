@@ -32,6 +32,7 @@ from tests.orchestration.fixtures import (
     utc,
 )
 from tests.orchestration.test_daily_input_acquisition import FakeXbrlFetcher
+from tests.categories import requires_corpus_v1
 
 
 def _dow_extraction_fn(raw_content):
@@ -237,6 +238,7 @@ class PitFilteringTests(unittest.TestCase):
         self.assertIsNone(rendered_before_publication)
 
 
+@requires_corpus_v1
 class HonMcdRegressionTests(unittest.TestCase):
     def test_mcd_bridge_case_keeps_its_observed_fact_context_and_hon_no_longer_surfaces(self) -> None:
         from tests.evaluation.corpus_cases_bridge import build_bridge_variant_cases

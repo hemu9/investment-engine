@@ -25,10 +25,12 @@ from typing import Optional
 from investment_engine.evaluation.bridge_security_mapping import DisclosureRole, RealEvidenceSource
 from investment_engine.point_in_time.corpus_import import import_corpus
 from investment_engine.point_in_time.documents import InMemorySourceChunkRepository, InMemorySourceDocumentRepository
+from tests.categories import CORPUS_V1_DIR
 
-_REPO_ROOT = Path(__file__).resolve().parents[2]
-CORPUS_V1_MANIFEST_PATH = _REPO_ROOT / "data" / "corpus_v1" / "manifest.json"
-CORPUS_V1_TEXT_ROOT = _REPO_ROOT / "data" / "corpus_v1" / "final_text"
+# RESTRICTED-DATA: git-ignored; tests that read it are marked with
+# `tests.categories.requires_corpus_v1`. IE_CORPUS_V1_DIR overrides the location.
+CORPUS_V1_MANIFEST_PATH = CORPUS_V1_DIR / "manifest.json"
+CORPUS_V1_TEXT_ROOT = CORPUS_V1_DIR / "final_text"
 
 
 def corpus_v1_manifest_entries() -> tuple[dict, ...]:

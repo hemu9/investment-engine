@@ -39,6 +39,7 @@ from tests.orchestration.fixtures import (
     ten_percent_materiality_rule,
     utc,
 )
+from tests.categories import requires_corpus_v1
 
 
 def _make_case(**overrides):
@@ -168,6 +169,7 @@ class ReferenceJudgmentAndOutcomeNoteTests(unittest.TestCase):
                 note_id="OUTCOME-1", case_id="CASE-1", later_outcome_notes="   ", recorded_at=utc(2026, 1, 1),
             )
 
+    @requires_corpus_v1
     def test_every_corpus_case_has_exactly_one_reference_judgment_and_one_outcome_note(self) -> None:
         results = build_corpus()
         judgments, notes = reference_judgments_and_outcome_notes()
@@ -240,6 +242,7 @@ class PitLeakagePreventionTests(unittest.TestCase):
         self.assertEqual(result.run_result.daily_attention_brief.ambiguous_evidence_items, ())
 
 
+@requires_corpus_v1
 class ReplayDeterminismTests(unittest.TestCase):
     def test_rebuilding_and_rerunning_the_same_case_is_identical(self) -> None:
         """The whole corpus (fresh repositories, fresh run) is rebuilt
@@ -279,6 +282,7 @@ class NoMutationTests(unittest.TestCase):
                 self.assertNotIn("rank", field.name)
 
 
+@requires_corpus_v1
 class FailureCategoryAssignmentTests(unittest.TestCase):
     def test_a_case_with_no_failure_has_no_failure_record(self) -> None:
         results = build_corpus()
@@ -293,6 +297,7 @@ class FailureCategoryAssignmentTests(unittest.TestCase):
         self.assertEqual(dow_failures, {EvaluationFailureCategory.METHODOLOGY_LIMITATION, EvaluationFailureCategory.FALSE_POSITIVE})
 
 
+@requires_corpus_v1
 class BaselineVsEngineComparisonTests(unittest.TestCase):
     def test_engine_surfaces_far_fewer_items_than_the_raw_baseline(self) -> None:
         results = build_corpus()
@@ -302,6 +307,7 @@ class BaselineVsEngineComparisonTests(unittest.TestCase):
         self.assertEqual(mcd.engine_item_count, 0)
 
 
+@requires_corpus_v1
 class AggregateMetricsTests(unittest.TestCase):
     def test_metrics_have_no_composite_score_and_explicit_denominators(self) -> None:
         results = build_corpus()
@@ -432,6 +438,7 @@ class MetricsCrossCheckTests(unittest.TestCase):
         self.assertIsNone(metrics.evidence_provenance)
         self.assertEqual(metrics.total_cases, 0)
 
+    @requires_corpus_v1
     def test_real_corpus_and_its_own_labels_pass_the_new_cross_check_unchanged(self) -> None:
         """Regression: the real 9-case corpus's own label_corpus() output
         must still compute cleanly under the new, stricter validation --
@@ -444,6 +451,7 @@ class MetricsCrossCheckTests(unittest.TestCase):
         self.assertEqual(metrics.partition, EvaluationPartition.DEVELOPMENT)
 
 
+@requires_corpus_v1
 class SmgLabelRevisionTests(unittest.TestCase):
     """Audit M4: CASE-SMG-CONCEPT-TRANSITION was labeled DETECTION=TRUE, but
     the executable case at the time ingested nothing (its real XBRL fixtures
@@ -572,6 +580,7 @@ class LabelRevisionIntegrityTests(unittest.TestCase):
             self._j("J-1", JudgmentValue.TRUE, supersedes="J-1")
 
 
+@requires_corpus_v1
 class RealCorpusTests(unittest.TestCase):
     """The 9-case real corpus, actually run. See the final evaluation
     report for the full per-case narrative."""
