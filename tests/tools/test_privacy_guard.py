@@ -25,7 +25,9 @@ def load_guard(private_dir: Path):
     return mod
 
 
-class PrivacyGuardTest(unittest.TestCase):
+class GuardRepoCase(unittest.TestCase):
+    """A temporary repository and a synthetic private folder. Holds no tests itself."""
+
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
         root = Path(self._tmp.name)
@@ -60,6 +62,8 @@ class PrivacyGuardTest(unittest.TestCase):
     def reasons(self):
         return self.guard.check(str(self.repo), "staged")
 
+
+class PrivacyGuardTest(GuardRepoCase):
     def test_clean_change_passes(self):
         self.stage("notes.md", "ZZQX reported revenue of $9.9 billion; the stock trades at $88.12.\n")
         self.assertEqual(self.reasons(), [])
@@ -105,6 +109,37 @@ class PrivacyGuardTest(unittest.TestCase):
         text = "\n".join(self.reasons())
         for secret in ("45,678.90", "23,456.78", "Example Brokerage Joint"):
             self.assertNotIn(secret, text)
+
+
+class TreeModeTest(GuardRepoCase):
+    """--tree scans every file tracked at HEAD (the periodic whole-tree review), not only new changes."""
+
+    def commit(self, name: str, text: str):
+        self.stage(name, text)
+        self.git("commit", "-q", "-m", "add " + name)
+
+    def tree_reasons(self):
+        return self.guard.check(str(self.repo), "tree")
+
+    def test_a_clean_tree_passes(self):
+        self.commit("notes.md", "ZZQX reported revenue of $9.9 billion.\n")
+        self.commit("docs/more.md", "nothing private\n")
+        self.assertEqual(self.tree_reasons(), [])
+
+    def test_private_data_committed_long_ago_is_found(self):
+        self.commit("old/notes.md", "total 45,678.90\n")
+        self.commit("later.md", "unrelated\n")
+        self.assertEqual(self.guard.check(str(self.repo), "staged"), [])
+        self.assertTrue(any(r.startswith("old/notes.md:") and "private dollar value" in r for r in self.tree_reasons()))
+
+    def test_a_committed_private_file_name_is_found(self):
+        self.commit("data/watchlist.json", "{}\n")
+        self.assertTrue(any("private file name" in r for r in self.tree_reasons()))
+
+    def test_it_reads_committed_content_not_the_working_tree(self):
+        self.commit("notes.md", "total 45,678.90\n")
+        (self.repo / "notes.md").write_text("clean now, but not committed\n")
+        self.assertTrue(any("private dollar value" in r for r in self.tree_reasons()))
 
 
 if __name__ == "__main__":

@@ -2,6 +2,7 @@
 
     python3 -I -B tools/privacy_guard.py --staged [--repo PATH]     # the pre-commit hook: staged additions
     python3 -I -B tools/privacy_guard.py --worktree [--repo PATH]   # check runner: uncommitted and untracked changes
+    python3 -I -B tools/privacy_guard.py --tree [--repo PATH]       # periodic review: every file tracked at HEAD
 
 This file holds no private data. At run time it reads the latest files in ~/investment-engine-private/
 (or $INVESTMENT_ENGINE_PRIVATE): holdings_*.txt (TICKER SHARES $VALUE rows) and accounts_*.json.
@@ -101,6 +102,27 @@ def added_lines(repo, mode):
     return per, names + untracked
 
 
+def tree_files(repo):
+    """Every file tracked at HEAD, read from the committed blobs (not the working tree): {path: lines}, names."""
+    listing = subprocess.run(["git", "-C", repo, "ls-tree", "-r", "-z", "--full-tree", "HEAD"],
+                             capture_output=True, check=True).stdout
+    entries = []
+    for record in listing.split(b"\0"):
+        meta, _, path = record.partition(b"\t")
+        if meta.split()[1:2] == [b"blob"]:
+            entries.append((meta.split()[2], path.decode("utf-8", errors="surrogateescape")))
+    batch = subprocess.run(["git", "-C", repo, "cat-file", "--batch"], input=b"".join(sha + b"\n" for sha, _ in entries),
+                           capture_output=True, check=True).stdout
+    per, pos = {}, 0
+    for _, path in entries:
+        header_end = batch.index(b"\n", pos)
+        size = int(batch[pos:header_end].split()[2])
+        body = batch[header_end + 1:header_end + 1 + size]
+        pos = header_end + 1 + size + 1
+        per[path] = body.decode("utf-8", errors="ignore").splitlines() if size < 20_000_000 else []
+    return per, [path for _, path in entries]
+
+
 def author_email(repo):
     ident = subprocess.run(["git", "-C", repo, "var", "GIT_AUTHOR_IDENT"], capture_output=True, text=True).stdout
     m = re.search(r"<([^>]*)>", ident)
@@ -124,7 +146,7 @@ def check(repo, mode):
         email = author_email(repo)
         if host_email(email):
             reasons.append("commit author e-mail is this machine's host name; set user.email to your GitHub noreply address")
-    per, names = added_lines(repo, mode)
+    per, names = tree_files(repo) if mode == "tree" else added_lines(repo, mode)
     for n in names:
         if PRIVATE_NAMES.search(n) or "investment-engine-private" in n:
             reasons.append(f"{n}: a private file name")
@@ -140,19 +162,22 @@ def check(repo, mode):
     for f, lines in per.items():
         text = "\n".join(lines)
         for form, t in vals.items():
-            if re.search(r"(?<![\d.,])" + re.escape(form) + r"(?![\d])", text):
+            # The substring test is only a fast pre-filter: the regex below needs `form` literally, so results are unchanged.
+            if form in text and re.search(r"(?<![\d.,])" + re.escape(form) + r"(?![\d])", text):
                 reasons.append(f"{f}: contains a private dollar value ({t})")
                 break
         if acct_re and acct_re.search(text):
             reasons.append(f"{f}: contains a brokerage account name")
         for t, sh, v in H:
+            if t not in text:  # fast pre-filter, as above: the per-line test below needs the ticker literally
+                continue
             shv = sh.replace(",", "")
             for line in lines:
                 if re.search(r"(?<![A-Za-z])" + re.escape(t) + r"(?![A-Za-z])", line) and (
                         re.search(r"(?<![\d.,])" + re.escape(sh) + r"(?![\d.,])", line) or re.search(r"(?<![\d.,])" + re.escape(shv) + r"(?![\d.,])", line)) and DOLLARS.search(line):
                     reasons.append(f"{f}: a held ticker with its share count and a dollar amount on one line ({t})")
                     break
-        found = {t for t in tick if re.search(r"(?<![A-Za-z])" + re.escape(t) + r"(?![A-Za-z])", text)}
+        found = {t for t in tick if t in text and re.search(r"(?<![A-Za-z])" + re.escape(t) + r"(?![A-Za-z])", text)}
         if len(found) >= 15 and len(DOLLARS.findall(text)) >= 15:
             reasons.append(f"{f}: {len(found)} held tickers together with {len(DOLLARS.findall(text))} dollar amounts (looks like a portfolio)")
     return sorted(set(reasons))
@@ -163,9 +188,10 @@ def main():
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--staged", action="store_true")
     g.add_argument("--worktree", action="store_true")
+    g.add_argument("--tree", action="store_true")
     ap.add_argument("--repo", default=".")
     a = ap.parse_args()
-    rs = check(a.repo, "staged" if a.staged else "worktree")
+    rs = check(a.repo, "staged" if a.staged else "tree" if a.tree else "worktree")
     if rs:
         print("privacy guard: BLOCKED (private data would be published)")
         for r in rs:
