@@ -12,6 +12,7 @@ inferred from the other.
 from __future__ import annotations
 
 import dataclasses
+import datetime as dt
 import unittest
 
 from investment_engine.point_in_time.evidence_lineage import ClaimDirectness
@@ -395,6 +396,28 @@ class UnknownFieldBoundaryTests(unittest.TestCase):
         refused = _assess(bundle, claims=[_one_claim(bundle)], disclosed_validator_identities={"ACME": "Acme Corp"})
         self.assertEqual(refused.relationships, ())
         self.assertEqual([r.reason for r in refused.rejected_relationships], [ValidationRejectionReason.UNKNOWN_FIELD])
+
+
+class StrictDateTests(unittest.TestCase):
+    """Model-supplied relationship dates must be exactly YYYY-MM-DD (public-maturity plan D4; audit finding E3).
+    `date.fromisoformat` accepts more forms from Python 3.11 on, so without this the same output would pass the gate
+    on one interpreter and fail it on another."""
+
+    def _start(self, value):
+        bundle = new_validation_bundle(lambda inputs: {"relationships": [_rel(relationship_start=value)]})
+        return _assess(bundle, claims=[_one_claim(bundle)])
+
+    def test_a_calendar_date_is_accepted(self) -> None:
+        (relationship,) = self._start("2024-01-15").relationships
+        self.assertEqual(relationship.relationship_start, dt.date(2024, 1, 15))
+
+    def test_every_other_form_is_refused_on_every_python_version(self) -> None:
+        for value in ("2026-W01-1", "2026-001", "20260101", "2024-1-15", "2024-01-15T00:00:00", " 2024-01-15",
+                      "2024-01-15\n", "2024-02-30", "\uff12\uff10\uff12\uff14-01-15"):
+            with self.subTest(value=value):
+                result = self._start(value)
+                self.assertEqual(result.relationships, ())
+                self.assertEqual([r.reason for r in result.rejected_relationships], [ValidationRejectionReason.INVALID_DATE])
 
 
 class DeterminismTests(unittest.TestCase):

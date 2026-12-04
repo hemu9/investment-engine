@@ -382,6 +382,28 @@ class CanonicalDecimalImplementationIndependenceTests(unittest.TestCase):
                 canonical_decimal(text)
 
 
+class IsoDateParsingVersionDependenceTests(unittest.TestCase):
+    """Pins a known limitation (public-maturity plan D4; audit finding E3). `_parse_iso_date` delegates to
+    `date.fromisoformat`, whose accepted forms widened in Python 3.11. A canonical date parses everywhere, but a week
+    date or the basic format parses only on 3.11 and later. SEC data uses canonical dates, so nothing observed so far
+    depends on this. Making the parser strict changes a module that draft PR #59's preregistration pins by hash, so
+    it waits until #59 is resolved. This test records the current behaviour so that change, when made, is deliberate."""
+
+    def test_canonical_dates_parse_on_every_version(self) -> None:
+        from investment_engine.point_in_time.period_identity import _parse_iso_date
+        self.assertEqual(_parse_iso_date("2024-01-15"), dt.date(2024, 1, 15))
+        self.assertIsNone(_parse_iso_date("2024-02-30"))
+        self.assertIsNone(_parse_iso_date(20240115))
+
+    def test_wider_iso_forms_parse_only_from_python_3_11(self) -> None:
+        import sys
+        from investment_engine.point_in_time.period_identity import _parse_iso_date
+        wider = {"2026-W01-1": dt.date(2025, 12, 29), "20260101": dt.date(2026, 1, 1)}
+        for text, value in wider.items():
+            with self.subTest(text=text):
+                self.assertEqual(_parse_iso_date(text), value if sys.version_info >= (3, 11) else None)
+
+
 class CrossCuttingTests(unittest.TestCase):
     def test_case_41_records_follow_both_point_in_time_modes(self) -> None:
         bundle = new_bundle()
