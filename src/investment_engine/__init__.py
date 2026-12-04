@@ -1,8 +1,12 @@
-"""Investment Engine.
+"""Investment Engine: a point-in-time evidence engine for auditable equity research.
 
-Phase 0 (documentation) and Phase 0.5 (external-component evaluation
-framework mechanism) only. No investment methodology, data ingestion, or
-LLM analyst roles are implemented yet — see docs/IMPLEMENTATION_PLAN.md.
+Research and decision support only. Nothing it produces is investment advice,
+nothing in this package can place a trade, and investment decisions stay with
+a person.
+
+What is shipped, partial, shadow-only, gated or unauthorized is recorded in
+docs/IMPLEMENTATION_PLAN.md §10 in the source repository. Start with its
+README.md and examples/point_in_time_replay.py.
 """
 
 __version__ = "0.0.1"

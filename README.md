@@ -6,6 +6,56 @@ The engine automates the parts of investing that software is good at: gathering 
 
 > **Not investment advice.** This is a research tool. Nothing it produces is a recommendation to buy or sell a security, and no part of it can execute a trade.
 
+## At a glance
+
+**Who it is for.** People who build or audit research software in which look-ahead bias, unsourced numbers and unchecked language-model output are the failures that matter. It is a Python library: there is no command-line tool, user interface or hosted service.
+
+**What works today.** The authoritative record is [`docs/IMPLEMENTATION_PLAN.md` §10](docs/IMPLEMENTATION_PLAN.md#10-current-state-and-forward-build-sequence-updated-for-methodology_v24); [Status](#status) below summarizes it. Shipped:
+
+- point-in-time storage with two distinct query semantics, provenance down to a source chunk and its content hash, and append-only history;
+- deterministic change discovery, repricing and reverse-DCF expectations;
+- research-role contracts that schema-validate and provenance-check language-model output, with the model call supplied by you;
+- thesis, forecast, decision and counterfactual ledgers;
+- a daily orchestration run, which is `SHADOW_ONLY`.
+
+### Try it (offline, under a minute)
+
+```bash
+git clone https://github.com/hemu9/investment-engine.git
+cd investment-engine
+PYTHONPATH=src python3 examples/point_in_time_replay.py
+```
+
+It needs Python 3.10 or later and nothing else: no install, network, API key or private data. All of its data is synthetic. An excerpt of the output ([full output](examples/point_in_time_replay.out)):
+
+<!-- example-output: tests/examples/test_point_in_time_replay.py checks that these lines appear, in order, in the full output -->
+```text
+2. Backfill: the two point-in-time modes give different, both-correct answers
+  RESEARCH_AS_OF(2026-09-01)                   -> [('BETA-REV-Q2', 40.0)]
+  OPERATIONAL_REPLAY_AS_OF(2026-09-01)         -> nothing visible
+  OPERATIONAL_REPLAY_AS_OF(2027-07-01)         -> [('BETA-REV-Q2', 40.0)]
+...
+5. Change Discovery with no materiality rule, and explicit non-answers
+  ACME-SYNTH    as_of 2026-12-01: status=PENDING comparability=COMPARABLE materiality=NEEDS_RESEARCH current=100.0 prior=90.0 change=+11.11%
+  NO-DATA-SYNTH as_of 2026-12-01: status=PENDING comparability=INSUFFICIENT_EVIDENCE materiality=INSUFFICIENT_EVIDENCE current=None prior=None change=None
+  GAMMA-SYNTH   as_of 2026-12-01: status=PENDING comparability=CONFLICTING_EVIDENCE materiality=CONFLICTING_EVIDENCE current=None prior=None change=None
+```
+
+A fact that was public on 1 August 2026 but recorded by this system only in June 2027 is visible to a research query for September 2026, but not to a replay of what the system itself knew then. Revenue rose 11.11%, yet with no materiality rule configured the engine makes no materiality judgment (`NEEDS_RESEARCH`). Missing or conflicting data gives an explicit non-answer, never a guess.
+
+### Limitations
+
+- **Storage is in memory.** Repositories are append-only interfaces with in-memory implementations, plus a JSONL backend for source documents. Nothing else persists between processes.
+- **No language-model adapter is shipped for the research roles.** You inject the model call, and its output is validated. The only third-party import in the package is `anthropic`, loaded lazily by the Corpus V2 live-extraction provider. That is a restricted evaluation workflow whose collection has not begun. Nothing else needs it, so it is not a declared dependency.
+- **Point-in-time controls cover the data the engine stores, not what a language model already knows.** A model trained after T can bring post-T knowledge into an analysis of T.
+- **Daily orchestration is shadow-only, and in an `OPERATIONAL_REPLAY` run its change-discovery stage still reads `RESEARCH_AS_OF`.** See [Core principles](#core-principles).
+- **Some tests need a restricted corpus** that is not public. On a fresh clone they are skipped, visibly (see [Running the tests](#running-the-tests)).
+- **One maintainer, and no stable API.** Versions are 0.x.
+
+### Contributing
+
+Open an issue before starting anything larger than a small fix. Anything that changes methodology or an architectural invariant follows [Change control](#change-control). Report security problems privately, as described in [`SECURITY.md`](SECURITY.md).
+
 ---
 
 ## The question it is built to answer
@@ -36,6 +86,8 @@ There are two point-in-time query modes, and they are never conflated ([`docs/da
 - `OPERATIONAL_REPLAY_AS_OF(T)` — what *this system had recorded* at T. Used to replay the engine's own past state.
 
 When public availability is uncertain, the engine uses the latest plausible bound, never a guessed exact time.
+
+Each point-in-time-sensitive feature states which of the two it implements. One consequence is worth knowing. In a daily run (`run_daily_engine`), the change-discovery stage always reads `RESEARCH_AS_OF`, even when the run's mode is `OPERATIONAL_REPLAY`, so it still uses a fact that was public by T but recorded later. An `OPERATIONAL_REPLAY` run is therefore not a faithful reconstruction of what the system had recorded by T. The per-stage semantics are documented in [`orchestration/daily_engine.py`](src/investment_engine/orchestration/daily_engine.py) and pinned by a test. Changing them is a methodology decision that needs a Method Change RFC.
 
 **Four categories of record, kept separate.**
 
@@ -97,6 +149,8 @@ flowchart TD
 
 Analytical output can affect production behavior only through three states ([`ENGINE_SPEC.md` §82.5](docs/ENGINE_SPEC.md#825-influence-vocabulary)). There is no fourth, autonomous-action state.
 
+These states are a **documented governance status, not something represented in code.** §82.5 adopts them "as methodology only" and adds no field, class or schema. No record carries an influence state and no code checks one. Where this README or the implementation plan calls an output `SHADOW_ONLY`, that is a recorded governance decision about how the output may be used, not a mechanism that enforces it.
+
 | State | Meaning |
 |---|---|
 | `SHADOW_ONLY` | Recorded and evaluated; cannot alter production outputs. |
@@ -123,9 +177,10 @@ A high score is a reason to investigate, not a reason to invest. The validated-a
 ```text
 src/investment_engine/   the engine: one Python package, standard library only
 tests/                   unittest suite, mirroring the package layout
+examples/                runnable examples on synthetic data, with their expected output
 docs/                    specification, implementation plan, designs, checkpoints, RFCs, decision records
 diagnostics/             read-only diagnostic scripts and their outputs, cited by decision records
-tools/                   local safety checks (the pre-commit privacy guard)
+tools/                   test runner, CI helpers and local safety checks (the pre-commit privacy guard)
 data/                    local only, git-ignored (third-party source text; see "Running the tests")
 ```
 
@@ -234,6 +289,10 @@ The rest of `docs/` follows a small set of naming conventions:
 The specification is treated as immutable unless the owner asks for it to change. New or changed methodology — materiality rules, scoring, validation weighting, decision taxonomy, evaluation methodology, influence-state promotions, new persisted schemas, package-dependency boundaries, and any rule that changes what a human sees or how it is prioritized — needs an approved Method Change RFC ([§65](docs/ENGINE_SPEC.md#65-method-change-rfc)) or the owner's explicit approval. Implementing something already approved is ordinary development.
 
 A spec section describing a capability, or the implementation plan listing it as future work, does not by itself authorize building it.
+
+## License
+
+[Apache License 2.0](LICENSE); see also [`NOTICE`](NOTICE). The license covers this project's own code and documentation. Third-party material in the repository, such as excerpts of SEC filings and closing prices obtained from Yahoo Finance, is not relicensed. It remains subject to its owners' terms.
 
 ## Working with AI coding agents
 
