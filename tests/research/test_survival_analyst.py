@@ -403,6 +403,19 @@ class LLMBoundaryTests(unittest.TestCase):
             _assess(bundle)
 
 
+class UnknownFieldBoundaryTests(unittest.TestCase):
+    def test_an_unrecognized_field_on_a_dimension_entry_is_a_hard_validation_error(self) -> None:
+        # The same output without the extra field is accepted, so the refusal comes from that field alone.
+        low = {"concern_level": ConcernLevel.LOW.value, "rationale": "Self-funding."}
+        accepted = _assess(new_survival_bundle(lambda inputs: _output(dims_overrides={SurvivalDimension.CASH_RUNWAY: low})))
+        self.assertEqual(accepted.assessment.survival_status, SurvivalStatus.PASS)
+
+        smuggled = {**low, "runway_months": 42.0}
+        bundle = new_survival_bundle(lambda inputs: _output(dims_overrides={SurvivalDimension.CASH_RUNWAY: smuggled}))
+        with self.assertRaises(SurvivalAssessmentValidationError):
+            _assess(bundle)
+
+
 class DeterminismTests(unittest.TestCase):
     def test_deterministic_calculation_and_storage(self) -> None:
         bundle = new_survival_bundle(lambda inputs: _output())

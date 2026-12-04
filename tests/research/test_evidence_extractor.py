@@ -151,6 +151,36 @@ class MalformedOutputTests(unittest.TestCase):
             _extract(bundle, document, as_of=utc(2025, 1, 2))
 
 
+class UnknownFieldBoundaryTests(unittest.TestCase):
+    """A field the model may not supply is refused, never silently ignored. Each test first runs the same output
+    without the extra field, so the refusal is shown to come from that field alone."""
+
+    def _run(self, fact):
+        bundle = new_extractor_bundle(lambda raw: {
+            "facts": [fact], "inferences": [], "unknowns": [], "contradicting_evidence": [], "source_ids": ["DOC-1"],
+            "confidence": 0.9,
+        })
+        document = make_document("DOC-1", "Q3 backlog grew 18% YoY per the 10-Q.", publicly_available_at=utc(2025, 1, 1),
+                                 ingested_at=utc(2025, 1, 1), recorded_at=utc(2025, 1, 1))
+        bundle["documents"].add(document)
+        return _extract(bundle, document, as_of=utc(2025, 1, 2))
+
+    _FACT = {"claim_text": "Q3 backlog grew 18% year over year.", "claim_type": "BACKLOG_GROWTH",
+             "supporting_evidence": [{"source_id": "DOC-1"}]}
+
+    def test_an_unrecognized_field_on_an_extracted_item_rejects_that_item(self) -> None:
+        self.assertEqual(len(self._run(dict(self._FACT)).claims), 1)
+        result = self._run({**self._FACT, "materiality": "HIGH"})
+        self.assertEqual(result.claims, ())
+        self.assertEqual([r.reason for r in result.rejected_items], [ExtractionRejectionReason.UNKNOWN_FIELD])
+
+    def test_an_unrecognized_field_on_an_evidence_reference_rejects_the_item_it_supports(self) -> None:
+        self.assertEqual(len(self._run(dict(self._FACT)).claims), 1)
+        result = self._run({**self._FACT, "supporting_evidence": [{"source_id": "DOC-1", "verified": True}]})
+        self.assertEqual(result.claims, ())
+        self.assertEqual([r.reason for r in result.rejected_items], [ExtractionRejectionReason.EVIDENCE_SOURCE_NOT_DECLARED])
+
+
 class UnsupportedClaimTests(unittest.TestCase):
     def test_a_claim_citing_an_undeclared_source_is_rejected_not_fabricated(self) -> None:
         bundle = new_extractor_bundle(lambda raw: {

@@ -446,6 +446,28 @@ class LLMBoundaryTests(unittest.TestCase):
         self.assertEqual(result.challenges[0].supporting_evidence_claim_ids, ())
 
 
+class UnknownFieldBoundaryTests(unittest.TestCase):
+    """A field the model may not supply is refused, never silently ignored. Each test first runs the same output
+    without the extra field, so the refusal is shown to come from that field alone."""
+
+    def _run(self, output):
+        bundle = new_adversarial_bundle(lambda inputs: output)
+        claim = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "Orders grew 20% QoQ.", publicly_available_at=utc(2025, 3, 1))
+        analysis = make_causal_analysis(bundle, "ANALYSIS-1", evidence_claim_id="CLAIM-1", as_of_time=utc(2025, 3, 1))
+        return _challenge(bundle, analysis, claims=[claim])
+
+    def test_a_top_level_recommendation_field_is_a_hard_validation_error(self) -> None:
+        self.assertEqual(len(self._run(_output([_chal()])).challenges), 1)
+        with self.assertRaises(AdversarialAnalysisValidationError):
+            self._run({**_output([_chal()]), "recommendation": "SELL"})
+
+    def test_an_unrecognized_field_on_a_challenge_rejects_that_challenge(self) -> None:
+        self.assertEqual(len(self._run(_output([_chal()])).challenges), 1)
+        result = self._run(_output([_chal(severity="FATAL")]))
+        self.assertEqual(result.challenges, ())
+        self.assertEqual([r.reason for r in result.rejected_items], [AdversarialRejectionReason.UNKNOWN_FIELD])
+
+
 class DeterminismTests(unittest.TestCase):
     def test_deterministic_validation_and_storage(self) -> None:
         bundle = new_adversarial_bundle(lambda inputs: _output([_chal()]))

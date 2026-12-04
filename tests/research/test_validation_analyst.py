@@ -381,6 +381,22 @@ class EvidenceIntegrityTests(unittest.TestCase):
             _assess(bundle, claims=[claim])
 
 
+class UnknownFieldBoundaryTests(unittest.TestCase):
+    def test_a_model_supplied_independence_group_rejects_the_relationship(self) -> None:
+        # Validator independence comes only from pre-vetted information; `validator_independence_group` is
+        # deliberately not accepted from the model. A relationship carrying it is refused, not silently stripped.
+        # The same relationship without the field is accepted, so the refusal comes from that field alone.
+        bundle = new_validation_bundle(lambda inputs: {"relationships": [_rel(validator_id="ACME")]})
+        accepted = _assess(bundle, claims=[_one_claim(bundle)], disclosed_validator_identities={"ACME": "Acme Corp"})
+        self.assertEqual(len(accepted.relationships), 1)
+
+        bundle = new_validation_bundle(lambda inputs: {"relationships": [
+            _rel(validator_id="ACME", validator_independence_group="independent-of-everyone")]})
+        refused = _assess(bundle, claims=[_one_claim(bundle)], disclosed_validator_identities={"ACME": "Acme Corp"})
+        self.assertEqual(refused.relationships, ())
+        self.assertEqual([r.reason for r in refused.rejected_relationships], [ValidationRejectionReason.UNKNOWN_FIELD])
+
+
 class DeterminismTests(unittest.TestCase):
     def test_relationship_id_is_deterministic_from_run_id_and_index(self) -> None:
         bundle = new_validation_bundle(lambda inputs: {"relationships": [_rel(), _rel()]})

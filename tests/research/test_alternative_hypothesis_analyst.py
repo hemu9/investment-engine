@@ -335,6 +335,19 @@ class LLMBoundaryTests(unittest.TestCase):
         self.assertEqual(len(result.hypotheses), 1)
 
 
+class UnknownFieldBoundaryTests(unittest.TestCase):
+    def test_a_model_cannot_set_its_own_hypothesis_status(self) -> None:
+        # `status` is assigned by the system (always OPEN on creation), never accepted from the model. A model that
+        # supplies it has the whole hypothesis refused, rather than the field silently dropped. The same output
+        # without the field is accepted, so the refusal comes from that field alone.
+        accepted = _generate(new_hypothesis_bundle(lambda inputs: _output([_hyp()])))
+        self.assertEqual([h.status for h in accepted.hypotheses], [AlternativeHypothesisStatus.OPEN])
+
+        refused = _generate(new_hypothesis_bundle(lambda inputs: _output([_hyp(status="CONFIRMED")])))
+        self.assertEqual(refused.hypotheses, ())
+        self.assertEqual([r.reason for r in refused.rejected_items], [AlternativeHypothesisRejectionReason.UNKNOWN_FIELD])
+
+
 class SerializationPersistenceTests(unittest.TestCase):
     def test_hypothesis_can_be_retrieved_after_storage_with_identical_fields(self) -> None:
         bundle = new_hypothesis_bundle(lambda inputs: _output([_hyp()]))
