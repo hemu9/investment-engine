@@ -1,5 +1,9 @@
 # Current System Audit
 
+> **Status note (2026-12-03).** This document dates from Phase 0 and is maintained for its design content. Its "Phase" line records when it was written, not the current state of the project. For current status, see [`IMPLEMENTATION_PLAN.md` §10](IMPLEMENTATION_PLAN.md#10-current-state-and-forward-build-sequence-updated-for-methodology_v24).
+>
+> Its "greenfield" finding is the original baseline; the section after it describes what has been built since.
+
 **Phase:** 0 (§73 "Phase 0 — Existing-system audit", §79).
 **Source of truth:** `docs/ENGINE_SPEC.md`. Consistent with `docs/IMPLEMENTATION_PLAN.md`.
 **Method:** full repository file listing (`find`, excluding `.git`) and git history inspection, performed at the start of this task.

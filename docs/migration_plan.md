@@ -1,5 +1,7 @@
 # Migration Plan
 
+> **Status note (2026-12-03).** This document dates from Phase 0 and is maintained for its design content. Its "Phase" line records when it was written, not the current state of the project. For current status, see [`IMPLEMENTATION_PLAN.md` §10](IMPLEMENTATION_PLAN.md#10-current-state-and-forward-build-sequence-updated-for-methodology_v24).
+
 **Phase:** 0 design document, maintained through the V2.2 review (§73, §79). **Source of truth:** `docs/ENGINE_SPEC.md`. Consistent with `docs/current_system_audit.md`, `docs/IMPLEMENTATION_PLAN.md`, and `docs/target_architecture.md`.
 
 ## There is no migration

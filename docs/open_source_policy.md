@@ -1,5 +1,7 @@
 # Open-Source & External Component Policy
 
+> **Status note (2026-12-03).** This document dates from Phase 0 and is maintained for its design content. Its "Phase" line records when it was written, not the current state of the project. For current status, see [`IMPLEMENTATION_PLAN.md` §10](IMPLEMENTATION_PLAN.md#10-current-state-and-forward-build-sequence-updated-for-methodology_v24).
+
 **Phase:** 0 governance document, maintained through the V2.2 review. The Phase 0.5 mechanism now exists in the current repository; this policy still does not approve any external component. **Source of truth:** `docs/ENGINE_SPEC.md` §10-14 and §81. Consistent with `docs/target_architecture.md` §6/§9 and `docs/IMPLEMENTATION_PLAN.md`.
 
 This document defines the policy and mechanism for admitting external code into the system. **It does not adopt, approve, or pre-select any specific library.** No library named anywhere in this document (or in `ENGINE_SPEC.md` §10, which lists examples like EdgarTools, OpenBB, FinRobot, Qlib, TradingAgents, FinMem, LEAN) is thereby approved for use. Provider/library selection remains open (`docs/IMPLEMENTATION_PLAN.md` ambiguity #1).
