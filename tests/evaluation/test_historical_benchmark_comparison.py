@@ -25,8 +25,10 @@ from investment_engine.change_discovery import CandidateStatus, ComparabilitySta
 
 from tests.evaluation.corpus_cases import build_corpus, label_corpus
 from tests.evaluation.corpus_cases_bridge import build_bridge_variant_cases, build_bridge_variant_cases_with_bundle
+from tests.categories import requires_corpus_v1
 
 
+@requires_corpus_v1
 class HonMcdImprovementTests(unittest.TestCase):
     """HON and MCD's bridge cases reuse the exact same real
     company/document/date as their original counterparts (only the
@@ -76,6 +78,7 @@ class HonMcdImprovementTests(unittest.TestCase):
         self.assertEqual(self.before["CASE-AMGN-QUIET-DAY"].engine_item_count, 0)
 
 
+@requires_corpus_v1
 class OriginalMarginCaseRemainsUnresolvedTests(unittest.TestCase):
     """`CASE-DOW-NARRATIVE-NUANCE` was never run through the document-
     derived-facts bridge (it injects its synthetic MARGIN observation
@@ -103,6 +106,7 @@ class OriginalMarginCaseRemainsUnresolvedTests(unittest.TestCase):
         self.assertIn("FALSE_POSITIVE", original_dow_categories)
 
 
+@requires_corpus_v1
 class DowPricingBridgeCaseTests(unittest.TestCase):
     """`CASE-DOW-PRICING-BRIDGE` is its own, distinct case: a real
     sequential (-3%) local-price decline plus its real, correctly-scoped

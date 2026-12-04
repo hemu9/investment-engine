@@ -41,6 +41,10 @@ from tests.evaluation.corpus_v2.fixtures import (
     ir_release,
     utc,
 )
+from tests.categories import EXPERIMENTAL
+
+# Integrity checks on a specific preregistered research record (Corpus V2); see tests/categories.py.
+__test_category__ = EXPERIMENTAL
 
 WINDOW_START = utc(2026, 10, 3, 12)
 WINDOW_END = WINDOW_START + dt.timedelta(days=270)

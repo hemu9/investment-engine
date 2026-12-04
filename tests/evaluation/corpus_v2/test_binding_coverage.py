@@ -13,6 +13,10 @@ import unittest
 
 import investment_engine.evaluation.corpus_v2 as package
 from investment_engine.evaluation.corpus_v2.binding import PreregistrationBinding
+from tests.categories import EXPERIMENTAL
+
+# Integrity checks on a specific preregistered research record (Corpus V2); see tests/categories.py.
+__test_category__ = EXPERIMENTAL
 
 PRIMARY_ARTIFACTS = {
     "SlotRecord", "SlotUnavailability", "RawChangeScreening", "CorpusV2BenchmarkA", "CorpusV2CaseRun",

@@ -98,6 +98,7 @@ from tests.point_in_time.test_market_data import (
     SPY_HISTORICAL_CLOSE,
     SPY_HISTORICAL_TIMESTAMPS,
 )
+from tests.categories import requires_corpus_v1
 
 
 def utc(year: int, month: int, day: int, hour: int = 0, minute: int = 0, second: int = 0) -> dt.datetime:
@@ -182,6 +183,7 @@ _UNCOMPARED_BRIDGE_CASES = (
 )
 
 
+@requires_corpus_v1
 class ExpandedBridgeCoverageTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
@@ -487,6 +489,7 @@ class ExpandedBridgeCoverageTests(unittest.TestCase):
             self.assertNotIn("CorpusV2", source)
 
 
+@requires_corpus_v1
 class StructuralMappingEnforcementTests(unittest.TestCase):
     """Direct structural proof (independent review's own explicit ask):
     `HON-BRIDGE -> TSLA` cannot be supplied through Benchmark B; the real

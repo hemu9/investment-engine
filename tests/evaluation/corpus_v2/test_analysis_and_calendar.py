@@ -25,6 +25,10 @@ from tests.evaluation.corpus_v2.test_outcomes_and_labels import (
     _slot,
     _step,
 )
+from tests.categories import EXPERIMENTAL
+
+# Integrity checks on a specific preregistered research record (Corpus V2); see tests/categories.py.
+__test_category__ = EXPERIMENTAL
 
 WINDOW_END = utc(2027, 6, 30, 12)
 

@@ -19,6 +19,11 @@ from investment_engine.evaluation.corpus_v2.extraction import EXTRACTION_PROMPT_
 from investment_engine.evaluation.corpus_v2_preregistration import construct_corpus_v2_selection_draw
 
 from tests.evaluation.test_corpus_v2_preregistration import _full_excluded_company_ids, _real_preregistration
+from tests.categories import requires_corpus_v1
+from tests.categories import EXPERIMENTAL
+
+# Integrity checks on a specific preregistered research record (Corpus V2); see tests/categories.py.
+__test_category__ = EXPERIMENTAL
 
 _FIELDS_CHANGED_FROM_002 = {
     "preregistration_id", "document_type", "missing_document_replacement_rule", "reporting_window_start",
@@ -41,14 +46,17 @@ class RecordTests(unittest.TestCase):
         self.assertEqual(record.reporting_window_end - record.reporting_window_start, dt.timedelta(days=270))
         self.assertGreater(record.preregistered_at, dt.datetime(2026, 10, 2, 12, tzinfo=dt.timezone.utc))  # after -002's freeze
 
+    @requires_corpus_v1
     def test_only_identity_window_and_the_two_rule_texts_differ_from_002(self) -> None:
         current, previous = module.preregistration_003(), _real_preregistration()
         differing = {f.name for f in dataclasses.fields(current) if getattr(current, f.name) != getattr(previous, f.name)}
         self.assertEqual(differing, _FIELDS_CHANGED_FROM_002)
 
+    @requires_corpus_v1
     def test_the_exclusion_literal_equals_the_derivation_002_used(self) -> None:
         self.assertEqual(module.EXCLUDED_COMPANY_IDS, _full_excluded_company_ids())
 
+    @requires_corpus_v1
     def test_the_frozen_draw_is_unchanged_companies_and_order(self) -> None:
         draw = module.selection_draw_003()
         previous = construct_corpus_v2_selection_draw(

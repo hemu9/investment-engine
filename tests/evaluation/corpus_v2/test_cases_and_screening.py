@@ -28,6 +28,10 @@ from investment_engine.evaluation.historical_case import EvaluationPartition, Th
 from investment_engine.evaluation.materiality_provenance import MaterialityRuleDescriptor
 
 from tests.evaluation.corpus_v2.fixtures import BINDING, OTHER_BINDING, comparable_sales_item, utc, validated_extraction
+from tests.categories import EXPERIMENTAL
+
+# Integrity checks on a specific preregistered research record (Corpus V2); see tests/categories.py.
+__test_category__ = EXPERIMENTAL
 
 PRIOR_TEXT = "ACME REPORTS SECOND QUARTER RESULTS. Comparable sales increased 5.7% in the quarter."
 CURRENT_TEXT = "ACME REPORTS THIRD QUARTER RESULTS. Comparable sales increased 3.8% in the quarter."
