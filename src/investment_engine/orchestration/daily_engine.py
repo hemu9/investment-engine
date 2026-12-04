@@ -190,13 +190,35 @@ attached to a permanent `ThesisWatchEvaluation` record is not. Verified
 directly (`tests/orchestration/test_daily_engine.py::
 Case4AmbiguousExpectedEventTests`).
 
-**PIT correctness.** Every stage is handed the SAME caller-supplied
-`as_of`/`mode`; no stage reads `datetime.now()` anywhere. `mode` defaults
-to `AsOfMode.OPERATIONAL_REPLAY` (this module's own production-run
-default, matching `discovery_engine.py`'s own internal choice when it
-invokes Thesis Watch) rather than `AsOfMode.RESEARCH` (the query-layer
+**PIT correctness.** Every stage is handed the same caller-supplied
+`as_of`, and no stage reads `datetime.now()`. The caller's `mode` does NOT
+reach every stage. The real per-stage semantics are:
+
+  - Change Discovery (`ChangeDiscoveryEngine.evaluate()`, which takes no
+    `mode`) reads facts and period identities with `RESEARCH_AS_OF(as_of)`:
+    what was public by `as_of`, whether or not this system had recorded it
+    by then. Each fact's metric definition is read `RESEARCH_AS_OF` that
+    fact's own public time. Its other reads have fixed semantics of their
+    own: the latest data-health run recorded by `as_of`, and prior
+    candidates and rejections evaluated before `as_of`.
+  - The Thesis Watch evaluation that Change Discovery triggers for a
+    PROMOTED candidate always uses `OPERATIONAL_REPLAY`, as chosen inside
+    `discovery_engine.py`.
+  - Expected-event resolution, the thesis-head lookup behind each
+    outcome's `thesis_watch_evaluation_ids`, and the final attention
+    brief use the caller's `mode`.
+
+So an `OPERATIONAL_REPLAY` run at `as_of` is not a faithful replay of what
+this system could have known then: a fact that was public by `as_of` but
+recorded only afterwards (a backfill) still feeds Change Discovery. This
+is the current design, pinned by `tests/orchestration/test_daily_engine.py::
+PerStagePointInTimeSemanticsTests`. Changing it is a point-in-time
+semantics question for a Method Change RFC, not an implementation detail.
+
+`mode` defaults to `AsOfMode.OPERATIONAL_REPLAY` (this module's
+production-run default) rather than `AsOfMode.RESEARCH` (the query-layer
 default `attention_queue`/`research_queue`/`build_daily_attention_brief`
-use) -- a caller doing historical/counterfactual replay may still pass
+use). A caller doing historical or counterfactual replay may pass
 `AsOfMode.RESEARCH` explicitly.
 
 **Methodology-version handling -- audited, not invented.** Direct

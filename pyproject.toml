@@ -1,13 +1,40 @@
 [build-system]
-requires = ["setuptools>=68"]
+# 77 is the first setuptools release that accepts an SPDX `license` expression and `license-files`.
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "investment-engine"
 version = "0.0.1"
-description = "Phase 0.5: external-component evaluation framework mechanism. No investment methodology, data ingestion, or LLM analyst roles are implemented yet — see docs/IMPLEMENTATION_PLAN.md."
+description = "Point-in-time evidence engine for auditable equity research. Research tool, not investment advice; no trading."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "The investment-engine authors" }]
 requires-python = ">=3.10"
+# Standard library only. The one optional third-party import is `anthropic`, loaded lazily by the Corpus V2 live
+# extraction provider (evaluation/corpus_v2/provider.py). That is a restricted workflow whose collection has not begun,
+# so it is documented in the README rather than declared as an extra.
 dependencies = []
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Intended Audience :: Financial and Insurance Industry",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Office/Business :: Financial :: Investment",
+]
+
+[project.urls]
+Repository = "https://github.com/hemu9/investment-engine"
+Issues = "https://github.com/hemu9/investment-engine/issues"
+Documentation = "https://github.com/hemu9/investment-engine/tree/master/docs"
 
 [tool.setuptools.packages.find]
 where = ["src"]

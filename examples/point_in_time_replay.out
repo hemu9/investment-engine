@@ -1,0 +1,29 @@
+SYNTHETIC DATA: every company and number below is made up.
+
+1. Point-in-time visibility and an append-only restatement (ACME-SYNTH)
+  RESEARCH_AS_OF(2026-07-31) Q2                -> nothing visible
+  RESEARCH_AS_OF(2026-12-01) Q2                -> [('ACME-REV-Q2-orig', 100.0)]
+  RESEARCH_AS_OF(2027-03-01) Q2                -> [('ACME-REV-Q2-restated', 95.0)]
+  original row still stored and unchanged: 100.0
+
+2. Backfill: the two point-in-time modes give different, both-correct answers
+  RESEARCH_AS_OF(2026-09-01)                   -> [('BETA-REV-Q2', 40.0)]
+  OPERATIONAL_REPLAY_AS_OF(2026-09-01)         -> nothing visible
+  OPERATIONAL_REPLAY_AS_OF(2027-07-01)         -> [('BETA-REV-Q2', 40.0)]
+
+3. Provenance chain for the original Q2 fact
+  ACME-REV-Q2-orig: FACT 100.0 -> document ACME-Q2-v1 (public 2026-08-01 16:00Z) -> chunk 'page 1, line 1'
+  chunk text 'revenue: $100 million'; sha256 ec97335401aceb6a...; matches the fact's anchor: True
+
+4. Refused inputs (an error is raised and nothing is stored)
+  FACT citing a document that does not exist: ProvenanceError: MetricObservation 'X1' references source_id 'GHOST' (a document_version_id), which does not exi...
+  FACT public before its source document: TemporalIntegrityError: MetricObservation 'X2''s publicly_available_at (2026-07-01 00:00:00+00:00) precedes its source ...
+  naive (timezone-less) timestamp: TemporalIntegrityError: publicly_available_at must be timezone-aware; got a naive datetime datetime.datetime(2026, 1, 1...
+  INFERENCE stored as a metric observation: ValueError: MetricValueCategory.INFERENCE has no defined construction rules in Phase 1 (it is reserved for ...
+  records stored by the refused attempts: []
+
+5. Change Discovery with no materiality rule, and explicit non-answers
+  ACME-SYNTH    as_of 2026-12-01: status=PENDING comparability=COMPARABLE materiality=NEEDS_RESEARCH current=100.0 prior=90.0 change=+11.11%
+  ACME-SYNTH    as_of 2027-03-01: status=PENDING comparability=COMPARABLE materiality=NEEDS_RESEARCH current=95.0 prior=90.0 change=+5.56%
+  NO-DATA-SYNTH as_of 2026-12-01: status=PENDING comparability=INSUFFICIENT_EVIDENCE materiality=INSUFFICIENT_EVIDENCE current=None prior=None change=None
+  GAMMA-SYNTH   as_of 2026-12-01: status=PENDING comparability=CONFLICTING_EVIDENCE materiality=CONFLICTING_EVIDENCE current=None prior=None change=None

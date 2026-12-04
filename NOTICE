@@ -1,0 +1,9 @@
+investment-engine
+Copyright 2026 The investment-engine authors
+
+Licensed under the Apache License, Version 2.0. See LICENSE.
+
+That license covers this project's own code and documentation. It does not
+cover, and does not relicense, third-party material that appears in the
+repository, such as excerpts of SEC filings and closing prices obtained from
+Yahoo Finance. That material remains subject to its owners' terms.
