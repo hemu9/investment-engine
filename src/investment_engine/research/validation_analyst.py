@@ -216,10 +216,16 @@ def _validate_top_level(raw_output: Any) -> dict[str, Any]:
     return {"relationships": relationships, "unknowns": tuple(unknowns)}
 
 
+# Exactly YYYY-MM-DD. `date.fromisoformat` alone accepts different forms on different Python versions: from 3.11 it
+# also takes week dates ("2026-W01-1"), ordinal dates ("2026-001") and the basic format ("20260101"). The same model
+# output must pass or fail this gate identically on every supported interpreter.
+_CALENDAR_DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
+
+
 def _parse_date(value: Any) -> "tuple[bool, Optional[dt.date]]":
     if value is None:
         return True, None
-    if not isinstance(value, str):
+    if not isinstance(value, str) or _CALENDAR_DATE.fullmatch(value) is None:
         return False, None
     try:
         return True, dt.date.fromisoformat(value)
@@ -268,10 +274,10 @@ def _validate_relationship(
 
     is_valid_start, relationship_start = _parse_date(raw.get("relationship_start"))
     if not is_valid_start:
-        return reject(ValidationRejectionReason.INVALID_DATE, "'relationship_start' must be an ISO date string or null")
+        return reject(ValidationRejectionReason.INVALID_DATE, "'relationship_start' must be a YYYY-MM-DD date string or null")
     is_valid_end, relationship_end = _parse_date(raw.get("relationship_end"))
     if not is_valid_end:
-        return reject(ValidationRejectionReason.INVALID_DATE, "'relationship_end' must be an ISO date string or null")
+        return reject(ValidationRejectionReason.INVALID_DATE, "'relationship_end' must be a YYYY-MM-DD date string or null")
 
     raw_status = raw.get("current_status", RelationshipCurrentStatus.UNKNOWN.value)
     if raw_status not in _CURRENT_STATUS_VALUES:

@@ -28,6 +28,7 @@ occupy even if an extraction_fn were compromised into trying to emit one.
 
 from __future__ import annotations
 
+import dataclasses
 import datetime as dt
 import time
 from dataclasses import dataclass
@@ -288,6 +289,21 @@ class EvidenceExtractor:
         self._claims = claims
         self._extraction_fn = extraction_fn
 
+    def _anchored(self, references: tuple[EvidenceReference, ...]) -> tuple[EvidenceReference, ...]:
+        """Each reference with its `source_content_hash` computed from what it cites. A model cannot compute
+        sha256, so a hash it supplies is never stored as given: one that differs from the computed hash raises
+        ProvenanceError, which rejects the item."""
+        anchored = []
+        for reference in references:
+            computed = self._claims.content_hash_of(reference)
+            if reference.source_content_hash is not None and reference.source_content_hash != computed:
+                raise ProvenanceError(
+                    f"the model-supplied source_content_hash {reference.source_content_hash!r} does not match the "
+                    f"cited source's actual content_hash {computed!r}"
+                )
+            anchored.append(dataclasses.replace(reference, source_content_hash=computed))
+        return tuple(anchored)
+
     def extract(
         self,
         document: SourceDocument,
@@ -344,6 +360,18 @@ class EvidenceExtractor:
                     # ResearchClaim does not require evidence for it.
                     supporting = (EvidenceReference(source_id=document.document_version_id),)
 
+                try:
+                    supporting = self._anchored(supporting)
+                    counterevidence = self._anchored(outcome["counterevidence"])
+                except ProvenanceError as exc:
+                    rejected.append(
+                        RejectedExtractionItem(
+                            bucket=bucket, index=index, reason=ExtractionRejectionReason.PROVENANCE_VIOLATION,
+                            detail=str(exc),
+                        )
+                    )
+                    continue
+
                 claim = ResearchClaim(
                     claim_id=f"{run_id}-claim-{seq}",
                     run_id=run_id,
@@ -356,7 +384,7 @@ class EvidenceExtractor:
                     claim_type=outcome["claim_type"],
                     claim_text=outcome["claim_text"],
                     supporting_evidence=supporting,
-                    counterevidence=outcome["counterevidence"],
+                    counterevidence=counterevidence,
                     publicly_available_at=document.publicly_available_at,
                     ingested_at=extracted_at,
                     recorded_at=extracted_at,
