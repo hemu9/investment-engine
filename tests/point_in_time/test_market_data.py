@@ -510,6 +510,11 @@ class PriceQuoteIngestionTests(unittest.TestCase):
 
 
 # --- Real, trimmed Yahoo Finance historical chart-endpoint bars (see module docstring) ---
+# Source and terms (public-maturity plan D5): 126 daily closes and 2 adjusted closes for MRK, DOW, HON, MCD and SPY,
+# fetched from Yahoo Finance's chart endpoint and committed on 2026-09-30. They are factual prices, kept unchanged as a
+# small test fixture. They are third-party data: this project's license does not cover them (see NOTICE), and
+# Yahoo's terms apply. No further Yahoo data is to be committed. New price fixtures are synthetic unless their source
+# permits redistribution.
 # MRK's window brackets the 2026-02-24 10-K acceptance / 2026-02-25 session --
 # a latest-bound filing instant, NOT Merck's FY2025 disclosure (its earnings
 # release was public 2026-02-03; see module docstring, audit H1).
