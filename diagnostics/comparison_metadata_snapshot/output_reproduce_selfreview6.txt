@@ -1,0 +1,6 @@
+Self-review reproduction SR-S1 against pipeline.py at fd5abfc (temporary worktree). Synthetic only; network blocked.
+
+REPRODUCED  SR-S1 a SIGINT delivered inside a request ends the process inside the attempt; the run then permanently sends nothing
+    session S1: exit -2; last stderr line ['KeyboardInterrupt']
+    session S2: exit 0; status COMPLETED; dispatched 0
+    unknown bytes ['https://data.sec.gov/submissions/CIK0000009005-submissions-003.json attempt 1 (session S1)']; unknown elapsed ['session S1: no session_stop']

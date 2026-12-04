@@ -1,0 +1,5 @@
+Self-review reproduction (third pass) against writers.py at fe2630c (e0544b01a4979156). Synthetic only.
+
+REPRODUCED  1 SYN11 Revenues shows the recovery session's stop and hides its governing LIMIT
+    state STOPPED: ACCOUNTING_UNKNOWN; recorded stops ['LIMIT: PER_CASE_REQUESTS', 'STOPPED: ACCOUNTING_UNKNOWN']
+REPRODUCED  2 SYN12 has 4 items stopped by unknown accounting and no unfinished-work warning

@@ -1,0 +1,21 @@
+Transport checks (mocked I/O only; network blocked; fake clock).
+
+Expectations checked: 32; not holding: 0
+Negative controls (each must fail on its intended check, without an unrelated exception):
+  NT1 endpoint allow-list disabled: caught on its intended check (2 intended, 0 other; no exception)
+  NT2 redirects followed: caught on its intended check (1 intended, 0 other; no exception)
+  NT3 interrupted bodies not preserved: caught on its intended check (4 intended, 0 other; no exception)
+  NT4 placeholder User-Agent accepted: caught on its intended check (1 intended, 0 other; no exception)
+  NT5 pacing and backoff not waited for: caught on its intended check (3 intended, 5 other; no exception)
+  NT6 Retry-After obeyed (a policy change): caught on its intended check (1 intended, 0 other; no exception)
+  NT7 received bytes of interrupted bodies not counted: caught on its intended check (5 intended, 0 other; no exception)
+  NT8 time from the simulated schedule, capped at 30 s per attempt (dec43ae): caught on its intended check (3 intended, 8 other; no exception)
+  NT9 no limit recheck after the wait: caught on its intended check (1 intended, 0 other; no exception)
+  NT10 no gate immediately before dispatch: caught on its intended check (1 intended, 0 other; no exception)
+  NT11 live I/O never lifts the network block (SR-N1 reverted): caught on its intended check (1 intended, 0 other; no exception)
+
+Limits: urllib runs for real above the socket layer; TLS, DNS, real servers, proxies and real
+timing are not exercised. Under the provisional timeout reading (Q-TO, unresolved) a read that blocks past
+30 s is cut afterwards; whatever the reading, the actual elapsed time is accounted in full (T14, T14b).
+
+All expectations hold and every negative control is caught as intended.

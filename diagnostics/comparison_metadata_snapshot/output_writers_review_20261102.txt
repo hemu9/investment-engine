@@ -1,0 +1,9 @@
+Writers review checks (current writers.py; synthetic only; network blocked).
+
+Expectations checked: 9; not holding: 0
+Negative controls:
+  NWR1 7ab273e unfinished-item rule restored: caught on its intended check (2 intended, 0 other; no exception)
+  NWR2 render-time settlement not disclosed: caught on its intended check (1 intended, 0 other; no exception)
+  NWR3 census E from the binding ignored: caught on its intended check (2 intended, 0 other; no exception)
+
+All expectations hold and every negative control is caught as intended.

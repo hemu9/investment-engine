@@ -1,0 +1,94 @@
+diff --git a/storage_driver.py b/storage_driver_r2.py
+index 5aff12b..b427c7e 100644
+--- a/storage_driver.py
++++ b/storage_driver_r2.py
+@@ -1,4 +1,8 @@
+-"""Fresh-process driver for the storage/recovery checks (synthetic only; network blocked).
++"""Fresh-process driver for the storage/recovery checks, REVISION 2 (synthetic only; network blocked).
++
++A copy of storage_driver.py (kept byte-for-byte) using storage_r2: the intended session ID is passed to open_run, and
++the bound authorization is passed explicitly into harness_r3.Run (SR2-2). Adds an append-guard probe and four
++negative-control mutants for the session repair.
+ 
+ One invocation = one session of one test run in a temporary root, through harness_r3.Run with the durable adapters.
+ Optional: an injected crash point (storage.FAULT), an incompatible binding, an overwrite probe, or one negative-control
+@@ -24,7 +28,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
+ sys.path.insert(0, HERE)
+ import slice_fixtures_r2 as FX2  # noqa: E402  (before the harness puts the pilot directory on sys.path)
+ import harness_r3 as H3  # noqa: E402
+-import storage as ST  # noqa: E402
++import storage_r2 as ST  # noqa: E402
+ 
+ for _m in (FX2, H3, ST):
+     assert os.path.dirname(os.path.abspath(_m.__file__)) == HERE, _m.__file__
+@@ -83,8 +87,27 @@ def m_promote_partial(ledger, store, report):
+                                sha256=ST.sha256_bytes(body), raw=name))
+ 
+ 
++PASS_AUTHORIZATION = True          # SR2-2; a negative control switches it off
++
++
+ def apply_mutant(name):
++    global PASS_AUTHORIZATION
+     orig_read = ST.read_ledger
++    orig_sdef = ST.session_defects
++    if name == "accept_duplicate_session":
++        ST.check_session_id = lambda records, session_id: []
++        ST.guard_session_unique = lambda ledger, rec: None
++        return
++    if name == "ignore_recorded_duplicates":
++        ST.session_defects = lambda r, b: [d for d in orig_sdef(r, b) if not d.startswith("DUPLICATE_SESSION")]
++        return
++    if name == "drop_session_authorization":
++        PASS_AUTHORIZATION = False
++        ST.guard_session_authorization = lambda ledger, rec: None
++        return
++    if name == "ignore_recorded_authorization":
++        ST.session_defects = lambda r, b: [d for d in orig_sdef(r, b) if not d.startswith("SESSION_AUTHORIZATION")]
++        return
+     if name == "zero_bytes":
+         ST.recovery_hook = m_zero_bytes
+     elif name == "invent_stop":
+@@ -144,16 +167,28 @@ def main():
+     binding = {
+         "run_id": a.run_id, "authorization": a.authorization, "config": dict(H3.D6_CONFIG, **override),
+         "T": H3.T.isoformat(), "cases": [[c["name"], c["cik"]] for c in sc["cases"]],
+-        "code_pins": dict({"harness_r3.py": sha_file("harness_r3.py"), "storage.py": sha_file("storage.py")},
++        "code_pins": dict({"harness_r3.py": sha_file("harness_r3.py"), "storage_r2.py": sha_file("storage_r2.py"),
++                           "storage_driver_r2.py": sha_file("storage_driver_r2.py")},
+                           **H3.verify_pins(), **json.loads(a.pin_override)),
+         "input_pins": {"fixtures.py": sha_file("fixtures.py"), "slice_fixtures_r2.py": sha_file("slice_fixtures_r2.py"),
+                        "scenario": a.scenario},
+     }
+-    opened = ST.open_run(a.root, binding, H3.accounting)
++    opened = ST.open_run(a.root, binding, H3.accounting, a.session)
+     if not opened["ok"]:
+         print(json.dumps({"status": "REFUSED", "refused": opened["refused"], "report": opened["report"]},
+                          sort_keys=True))
+         return 3
++    if a.probe == "append-guard":
++        outcomes = []
++        for rec in (dict(type="session_start", session="S1", t=0.0, authorization=a.authorization),
++                    dict(type="session_start", session=a.session, t=0.0, authorization="AUTH-OTHER")):
++            try:
++                opened["ledger"].append(rec)
++                outcomes.append("ACCEPTED")
++            except ST.SessionBoundaryError as exc:
++                outcomes.append(f"REFUSED: {str(exc).split(' ')[0]}")
++        print(json.dumps({"status": "PROBE", "outcomes": outcomes}, sort_keys=True))
++        return 0
+     if a.probe == "overwrite":
+         url = FX2.purl(FX2.pname(14, 1))
+         body = sc["specs"][url][0][1]
+@@ -172,8 +207,10 @@ def main():
+                          sort_keys=True))
+         return 0
+     ST.FAULT = a.fault
++    auth = binding["authorization"] if PASS_AUTHORIZATION else "AUTH-SYNTHETIC"
+     run = H3.Run(sc["cases"], H3.Transport(sc["specs"], latency=sc.get("latency", 0.05)), opened["ledger"],
+-                 opened["store"], session=a.session, t0=a.t0, config=override, stop_after_requests=a.stop_after).run()
++                 opened["store"], session=a.session, authorization=auth, t0=a.t0, config=override,
++                 stop_after_requests=a.stop_after).run()
+     print(json.dumps({"status": run.status, "report": opened["report"],
+                       "session_requests": len([e for e in run.ledger if e["type"] == "attempt_start"
+                                                and e["session"] == a.session]),

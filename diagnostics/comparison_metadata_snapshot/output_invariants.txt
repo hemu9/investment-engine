@@ -1,0 +1,29 @@
+Generated invariant checks (synthetic 13-case campaign; fresh pipeline.py processes; network blocked).
+Uninterrupted run: 124 requests.
+
+  INV-A stop every  7: 18 sessions
+  INV-A stop every 31: 4 sessions
+  INV-A stop every 60: 3 sessions
+  INV-B mix 1: 29 items delivered by reuse
+  INV-B mix 2: 30 items delivered by reuse
+  INV-C ledger:before:attempt_start:  5: S1 attempts 4, flagged cases 12, fact rows 2/14
+  INV-C ledger:before:attempt_start: 40: S1 attempts 39, flagged cases 12, fact rows 2/14
+  INV-C ledger:before:attempt_start: 80: S1 attempts 79, flagged cases 12, fact rows 2/14
+  INV-C ledger:before:attempt_start:120: S1 attempts 119, flagged cases 1, fact rows 14/14
+  INV-C store:partial: 18: S1 attempts 18, flagged cases 12, fact rows 2/14
+  INV-C store:partial: 36: S1 attempts 76, flagged cases 12, fact rows 2/14
+  INV-C store:partial: 54: S1 attempts 94, flagged cases 12, fact rows 2/14
+  INV-C store:partial: 73: S1 attempts 124, flagged cases 1, fact rows 14/14
+  INV-C ledger:after:attempt_end:  5: S1 attempts 5, flagged cases 12, fact rows 2/14
+  INV-C ledger:after:attempt_end: 40: S1 attempts 40, flagged cases 12, fact rows 2/14
+  INV-C ledger:after:attempt_end: 80: S1 attempts 80, flagged cases 12, fact rows 2/14
+  INV-C ledger:after:attempt_end:120: S1 attempts 120, flagged cases 1, fact rows 14/14
+
+Negative controls:
+  NINV1 last recorded stop shown, limits not preferred (fe2630c rule): caught: INV-C fails (unflagged differing cases ['SYN11 section differs (LIMIT lost)'])
+  NINV2 items stopped by unknown accounting not counted as unfinished: caught: INV-C fails (unflagged differing cases ['SYN12'])
+
+Expectations checked: 21; not holding: 0
+
+Generated from fixed seeds and positions; they sample the space and prove nothing beyond the cases run.
+All invariants hold on the generated cases.

@@ -1,0 +1,14 @@
+Self-review reproduction against pipeline.py and writers.py at 0e23884 (loaded from git). Synthetic only.
+pipeline.py e6661125abedcaeb, writers.py 898e2057f6c5e9d8
+
+REPRODUCED  R1 a reused input changed between sessions: the next session proceeds and dispatches; the run then cannot be rendered
+    session 2: rc 0, requests 114; recorded reuse states [('S1', 'REUSED_BODY'), ('S2', 'REUSE_REFUSED')]
+    render: rc 3, refused ['REUSE_INPUT_MISMATCH: https://data.sec.gov/submissions/CIK0000009002.json']
+REPRODUCED  R2 a session may start before the ledger's last recorded time (timeline regression)
+    ledger's last recorded time 1.85; session 2 accepted with start 0.0
+REPRODUCED  R3 the artifacts record the run-time writers pin, not the code that actually rendered them
+    binding writers pin equals the renderer: False; renderer 8a8f93657633a102; renderer hash anywhere in the artifacts: False
+REPRODUCED  R4 the completion marker of an incomplete run does not say the run is incomplete
+    run completeness INCOMPLETE_RUN; marker keys ['artifacts', 'format', 'source_ledger_sha256']
+
+4 of 4 defects reproduced.

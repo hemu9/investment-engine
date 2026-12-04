@@ -1,0 +1,187 @@
+Comparison metadata/snapshot slice: offline preparation checks (synthetic only; network blocked).
+Not collection, not phase P, not analysis of any real issuer fact. Expected results are stated independently in fixtures.py and checks.py.
+
+Pinned helpers: src/investment_engine/point_in_time/market_data.py 5fb7efd3db56, src/investment_engine/point_in_time/period_identity.py 6f360c69f3c9, diagnostics/comparison_feasibility_pilot/workflow_r3.py ce1ef1e946b9
+Approved D6 configuration: {'step1_cap': 20, 'step2_cap': 6, 'headers': 0, 'per_case_requests': 35, 'aggregate_requests': 400, 'case_bytes': 15000000, 'aggregate_bytes': 200000000, 'elapsed_seconds': 7200.0, 'max_attempts': 3, 'backoff': (2.0, 4.0), 'min_interval': 0.2, 'timeout': 30.0}
+
+Synthetic scenario reports:
+[S01 baseline]
+session S1: COMPLETED; requests this ledger: 3; bytes known: 661
+  S01: census E n/a (disclosure only) | final: E_SELECTED 2025-12-31 (CONFIRMED)
+    pass1 E_SELECTED 2025-12-31; W 2025-12-31; pass2 E_SELECTED; concepts {'Revenues': 'PARSED', 'RevenueFromContractWithCustomerExcludingAssessedTax': 'NO_SUCH_CONCEPT'}
+    notion (a): COMPLETE  []
+    support basis FILED_ONLY: False; blockers []; competing primary-document bindings {}
+    U_s: 1; K(E, T): GAP: K_COVERAGE_UNESTABLISHED; validation: {'VALUE_CONFLICT': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'MISSING_PERIOD_IDENTITY': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'REPORTED_IDENTITY_CONFLICT': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'UNSUITABLE_BASIS': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'NO_NET_DEBT_AT_E': 'NOT_ASSESSED_PREREQUISITE', 'snapshot': 'not validated'}
+[S02 E older than the step-1 window, agreement]
+session S1: COMPLETED; requests this ledger: 4; bytes known: 636
+  S02: census E n/a (disclosure only) | final: E_SELECTED 2023-12-31 (CONFIRMED)
+    pass1 E_SELECTED 2023-12-31; W 2023-12-31; pass2 E_SELECTED; concepts {'Revenues': 'PARSED', 'RevenueFromContractWithCustomerExcludingAssessedTax': 'NO_SUCH_CONCEPT'}
+    notion (a): COMPLETE  []
+    support basis FILED_ONLY: False; blockers []; competing primary-document bindings {}
+    U_s: 1; K(E, T): GAP: K_COVERAGE_UNESTABLISHED; validation: {'VALUE_CONFLICT': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'MISSING_PERIOD_IDENTITY': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'REPORTED_IDENTITY_CONFLICT': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'UNSUITABLE_BASIS': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'NO_NET_DEBT_AT_E': 'NOT_ASSESSED_PREREQUISITE', 'snapshot': 'not validated'}
+[S03 E older than the step-1 window, late disagreement]
+session S1: COMPLETED; requests this ledger: 4; bytes known: 636
+  S03: census E n/a (disclosure only) | final: GAP: SELECTION_UNRESOLVED (LATE_EVIDENCE_CHANGE); provisional candidate None
+    pass1 E_SELECTED 2023-12-31; W 2023-12-31; pass2 SELECTION_UNRESOLVED; concepts {'Revenues': 'PARSED', 'RevenueFromContractWithCustomerExcludingAssessedTax': 'NO_SUCH_CONCEPT'}
+    notion (a): COMPLETE PROVISIONAL_WINDOW_ONLY []
+    support basis FILED_ONLY: False; blockers ['Revenues/USD[0]']; competing primary-document bindings {}
+    U_s: NOT_ASSESSED_PREREQUISITE: SELECTION_UNRESOLVED; K(E, T): GAP: K_COVERAGE_UNESTABLISHED; validation: {'all': 'NOT_ASSESSED_PREREQUISITE', 'snapshot': 'not validated'}
+[S04 late conflict at E, no other support]
+session S1: COMPLETED; requests this ledger: 24; bytes known: 6119
+  S04: census E n/a (disclosure only) | final: GAP: SELECTION_UNRESOLVED (LATE_EVIDENCE_CHANGE); provisional candidate 2024-12-31
+    pass1 E_SELECTED 2025-12-31; W 2025-12-31; pass2 SELECTION_UNRESOLVED; concepts {'Revenues': 'PARSED', 'RevenueFromContractWithCustomerExcludingAssessedTax': 'NO_SUCH_CONCEPT'}
+    notion (a): COMPLETE PROVISIONAL_WINDOW_ONLY []
+    support basis FILED_ONLY: False; blockers ['Revenues/USD[0]', 'Revenues/USD[1]']; competing primary-document bindings {}
+    U_s: NOT_ASSESSED_PREREQUISITE: SELECTION_UNRESOLVED; K(E, T): GAP: K_COVERAGE_UNESTABLISHED; validation: {'all': 'NOT_ASSESSED_PREREQUISITE', 'snapshot': 'not validated'}
+[S05 late conflict at E, another accession supports E]
+session S1: COMPLETED; requests this ledger: 24; bytes known: 6291
+  S05: census E n/a (disclosure only) | final: E_SELECTED 2025-12-31 (CONFIRMED)
+    pass1 E_SELECTED 2025-12-31; W 2025-12-31; pass2 E_SELECTED; concepts {'Revenues': 'PARSED', 'RevenueFromContractWithCustomerExcludingAssessedTax': 'NO_SUCH_CONCEPT'}
+    notion (a): COMPLETE  []
+    support basis FILED_ONLY: False; blockers ['Revenues/USD[0]', 'Revenues/USD[1]']; competing primary-document bindings {}
+    U_s: 1; K(E, T): GAP: K_COVERAGE_UNESTABLISHED; validation: {'VALUE_CONFLICT': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'MISSING_PERIOD_IDENTITY': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'REPORTED_IDENTITY_CONFLICT': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'UNSUITABLE_BASIS': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'NO_NET_DEBT_AT_E': 'NOT_ASSESSED_PREREQUISITE', 'snapshot': 'not validated'}
+[S06 newer row filed after T, late listing before T]
+session S1: COMPLETED; requests this ledger: 24; bytes known: 6008
+  S06: census E n/a (disclosure only) | final: GAP: SELECTION_UNRESOLVED (REMAINED_UNRESOLVED); provisional candidate 2025-06-30
+    pass1 SELECTION_UNRESOLVED 2025-06-30; W 2025-06-30; pass2 SELECTION_UNRESOLVED; concepts {'Revenues': 'PARSED', 'RevenueFromContractWithCustomerExcludingAssessedTax': 'NO_SUCH_CONCEPT'}
+    notion (a): COMPLETE PROVISIONAL_WINDOW_ONLY []
+    support basis FILED_ONLY: False; blockers ['Revenues/USD[0]']; competing primary-document bindings {}
+    U_s: NOT_ASSESSED_PREREQUISITE: SELECTION_UNRESOLVED; K(E, T): GAP: K_COVERAGE_UNESTABLISHED; validation: {'all': 'NOT_ASSESSED_PREREQUISITE', 'snapshot': 'not validated'}
+[S07 late resolution moves E later]
+session S1: COMPLETED; requests this ledger: 24; bytes known: 5984
+  S07: census E n/a (disclosure only) | final: E_SELECTED 2025-12-31 (LATE_RESOLUTION)
+    pass1 SELECTION_UNRESOLVED 2024-12-31; W 2024-12-31; pass2 E_SELECTED; concepts {'Revenues': 'PARSED', 'RevenueFromContractWithCustomerExcludingAssessedTax': 'NO_SUCH_CONCEPT'}
+    notion (a): COMPLETE  []
+    support basis FILED_ONLY: False; blockers []; competing primary-document bindings {}
+    U_s: 1; K(E, T): GAP: K_COVERAGE_UNESTABLISHED; validation: {'VALUE_CONFLICT': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'MISSING_PERIOD_IDENTITY': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'REPORTED_IDENTITY_CONFLICT': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'UNSUITABLE_BASIS': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'NO_NET_DEBT_AT_E': 'NOT_ASSESSED_PREREQUISITE', 'snapshot': 'not validated'}
+[S08 absent W, two recorded 404s]
+session S1: COMPLETED; requests this ledger: 3; bytes known: 313
+  S08: census E n/a (disclosure only) | final: GAP: NO_VISIBLE_ANNUAL_REVENUE
+    pass1 NO_VISIBLE_ANNUAL_REVENUE None; W None; pass2 NO_VISIBLE_ANNUAL_REVENUE; concepts {'Revenues': 'NO_SUCH_CONCEPT', 'RevenueFromContractWithCustomerExcludingAssessedTax': 'NO_SUCH_CONCEPT'}
+    notion (a): NOT_ASSESSED_PREREQUISITE  ['NO_WINDOW']
+    support basis FILED_ONLY: False; blockers []; competing primary-document bindings {}
+    U_s: NOT_ASSESSED_PREREQUISITE: NO_VISIBLE_ANNUAL_REVENUE; K(E, T): GAP: K_COVERAGE_UNESTABLISHED; validation: {'all': 'NOT_ASSESSED_PREREQUISITE', 'snapshot': 'not validated'}
+[S09 absent W, unresolved with no candidate]
+session S1: COMPLETED; requests this ledger: 3; bytes known: 497
+  S09: census E n/a (disclosure only) | final: GAP: SELECTION_UNRESOLVED (REMAINED_UNRESOLVED); provisional candidate None
+    pass1 SELECTION_UNRESOLVED None; W None; pass2 SELECTION_UNRESOLVED; concepts {'Revenues': 'PARSED', 'RevenueFromContractWithCustomerExcludingAssessedTax': 'NO_SUCH_CONCEPT'}
+    notion (a): NOT_ASSESSED_PREREQUISITE  ['NO_WINDOW']
+    support basis FILED_ONLY: False; blockers ['Revenues/USD[0]']; competing primary-document bindings {}
+    U_s: NOT_ASSESSED_PREREQUISITE: SELECTION_UNRESOLVED; K(E, T): GAP: K_COVERAGE_UNESTABLISHED; validation: {'all': 'NOT_ASSESSED_PREREQUISITE', 'snapshot': 'not validated'}
+[S10 failed second concept (UNAVAILABLE)]
+session S1: COMPLETED; requests this ledger: 5; bytes known: 397
+  S10: census E n/a (disclosure only) | final: GAP: SELECTION_UNRESOLVED (REMAINED_UNRESOLVED); provisional candidate 2025-12-31
+    pass1 SELECTION_UNRESOLVED 2025-12-31; W 2025-12-31; pass2 SELECTION_UNRESOLVED; concepts {'Revenues': 'PARSED', 'RevenueFromContractWithCustomerExcludingAssessedTax': 'UNAVAILABLE'}
+    notion (a): COMPLETE PROVISIONAL_WINDOW_ONLY []
+    support basis FILED_ONLY: False; blockers []; competing primary-document bindings {}
+    U_s: NOT_ASSESSED_PREREQUISITE: SELECTION_UNRESOLVED; K(E, T): GAP: K_COVERAGE_UNESTABLISHED; validation: {'all': 'NOT_ASSESSED_PREREQUISITE', 'snapshot': 'not validated'}
+[S11 failed second concept (UNPARSEABLE)]
+session S1: COMPLETED; requests this ledger: 3; bytes known: 394
+  S11: census E n/a (disclosure only) | final: GAP: SELECTION_UNRESOLVED (REMAINED_UNRESOLVED); provisional candidate 2025-12-31
+    pass1 SELECTION_UNRESOLVED 2025-12-31; W 2025-12-31; pass2 SELECTION_UNRESOLVED; concepts {'Revenues': 'PARSED', 'RevenueFromContractWithCustomerExcludingAssessedTax': 'UNPARSEABLE'}
+    notion (a): COMPLETE PROVISIONAL_WINDOW_ONLY []
+    support basis FILED_ONLY: False; blockers []; competing primary-document bindings {}
+    U_s: NOT_ASSESSED_PREREQUISITE: SELECTION_UNRESOLVED; K(E, T): GAP: K_COVERAGE_UNESTABLISHED; validation: {'all': 'NOT_ASSESSED_PREREQUISITE', 'snapshot': 'not validated'}
+[S12 failed second concept (UNPARSEABLE)]
+session S1: COMPLETED; requests this ledger: 3; bytes known: 460
+  S12: census E n/a (disclosure only) | final: GAP: SELECTION_UNRESOLVED (REMAINED_UNRESOLVED); provisional candidate 2025-12-31
+    pass1 SELECTION_UNRESOLVED 2025-12-31; W 2025-12-31; pass2 SELECTION_UNRESOLVED; concepts {'Revenues': 'PARSED', 'RevenueFromContractWithCustomerExcludingAssessedTax': 'UNPARSEABLE'}
+    notion (a): COMPLETE PROVISIONAL_WINDOW_ONLY []
+    support basis FILED_ONLY: False; blockers []; competing primary-document bindings {}
+    U_s: NOT_ASSESSED_PREREQUISITE: SELECTION_UNRESOLVED; K(E, T): GAP: K_COVERAGE_UNESTABLISHED; validation: {'all': 'NOT_ASSESSED_PREREQUISITE', 'snapshot': 'not validated'}
+[S13 step-1 cap then step 2 completes]
+session S1: COMPLETED; requests this ledger: 29; bytes known: 7167
+  S13: census E n/a (disclosure only) | final: E_SELECTED 2025-12-31 (CONFIRMED)
+    pass1 E_SELECTED 2025-12-31; W 2025-12-31; pass2 E_SELECTED; concepts {'Revenues': 'PARSED', 'RevenueFromContractWithCustomerExcludingAssessedTax': 'NO_SUCH_CONCEPT'}
+    notion (a): COMPLETE  []
+    support basis FILED_ONLY: False; blockers []; competing primary-document bindings {}
+    U_s: 1; K(E, T): GAP: K_COVERAGE_UNESTABLISHED; validation: {'VALUE_CONFLICT': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'MISSING_PERIOD_IDENTITY': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'REPORTED_IDENTITY_CONFLICT': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'UNSUITABLE_BASIS': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'NO_NET_DEBT_AT_E': 'NOT_ASSESSED_PREREQUISITE', 'snapshot': 'not validated'}
+[S14 step-2 cap leaves pages at CAP]
+session S1: COMPLETED; requests this ledger: 29; bytes known: 7407
+  S14: census E n/a (disclosure only) | final: E_SELECTED 2025-12-31 (CONFIRMED)
+    pass1 E_SELECTED 2025-12-31; W 2025-12-31; pass2 E_SELECTED; concepts {'Revenues': 'PARSED', 'RevenueFromContractWithCustomerExcludingAssessedTax': 'NO_SUCH_CONCEPT'}
+    notion (a): INCOMPLETE  ['CAP:CIK0000000014-submissions-027.json', 'CAP:CIK0000000014-submissions-028.json']
+    support basis FILED_ONLY: False; blockers []; competing primary-document bindings {}
+    U_s: 1; K(E, T): GAP: K_COVERAGE_UNESTABLISHED; validation: {'VALUE_CONFLICT': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'MISSING_PERIOD_IDENTITY': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'REPORTED_IDENTITY_CONFLICT': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'UNSUITABLE_BASIS': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'NO_NET_DEBT_AT_E': 'NOT_ASSESSED_PREREQUISITE', 'snapshot': 'not validated'}
+[S15 retries, final statuses, backoff and pacing]
+session S1: COMPLETED; requests this ledger: 16; bytes known: 1406
+  S15: census E n/a (disclosure only) | final: E_SELECTED 2025-12-31 (CONFIRMED)
+    pass1 E_SELECTED 2025-12-31; W 2025-12-31; pass2 E_SELECTED; concepts {'Revenues': 'PARSED', 'RevenueFromContractWithCustomerExcludingAssessedTax': 'NO_SUCH_CONCEPT'}
+    notion (a): INCOMPLETE  ['UNAVAILABLE:CIK0000000015-submissions-002.json', 'UNAVAILABLE:CIK0000000015-submissions-003.json', 'UNAVAILABLE:CIK0000000015-submissions-005.json', 'UNPARSEABLE:CIK0000000015-submissions-006.json']
+    support basis FILED_ONLY: False; blockers []; competing primary-document bindings {}
+    U_s: 1; K(E, T): GAP: K_COVERAGE_UNESTABLISHED; validation: {'VALUE_CONFLICT': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'MISSING_PERIOD_IDENTITY': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'REPORTED_IDENTITY_CONFLICT': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'UNSUITABLE_BASIS': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'NO_NET_DEBT_AT_E': 'NOT_ASSESSED_PREREQUISITE', 'snapshot': 'not validated'}
+[S16 unusable descriptor and competing primary-document bindings]
+session S1: COMPLETED; requests this ledger: 4; bytes known: 800
+  S16: census E n/a (disclosure only) | final: E_SELECTED 2025-12-31 (CONFIRMED)
+    pass1 E_SELECTED 2025-12-31; W 2025-12-31; pass2 E_SELECTED; concepts {'Revenues': 'PARSED', 'RevenueFromContractWithCustomerExcludingAssessedTax': 'NO_SUCH_CONCEPT'}
+    notion (a): INCOMPLETE  ['DESCRIPTOR_UNUSABLE:files[1]']
+    support basis FILED_ONLY: False; blockers []; competing primary-document bindings {'16-A1': ['main.htm', 'other.htm']}
+    U_s: 1; K(E, T): GAP: K_COVERAGE_UNESTABLISHED; validation: {'VALUE_CONFLICT': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'MISSING_PERIOD_IDENTITY': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'REPORTED_IDENTITY_CONFLICT': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'UNSUITABLE_BASIS': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'NO_NET_DEBT_AT_E': 'NOT_ASSESSED_PREREQUISITE', 'snapshot': 'not validated'}
+[S17 unparseable recent block]
+session S1: COMPLETED; requests this ledger: 3; bytes known: 212
+  S17: census E n/a (disclosure only) | final: E_SELECTED 2025-12-31 (CONFIRMED)
+    pass1 E_SELECTED 2025-12-31; W 2025-12-31; pass2 E_SELECTED; concepts {'Revenues': 'PARSED', 'RevenueFromContractWithCustomerExcludingAssessedTax': 'NO_SUCH_CONCEPT'}
+    notion (a): INCOMPLETE  ['RECENT_BLOCK:UNPARSEABLE']
+    support basis FILED_ONLY: True; blockers []; competing primary-document bindings {}
+    U_s: 0; K(E, T): GAP: K_COVERAGE_UNESTABLISHED; validation: {'VALUE_CONFLICT': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'MISSING_PERIOD_IDENTITY': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'REPORTED_IDENTITY_CONFLICT': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'UNSUITABLE_BASIS': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'NO_NET_DEBT_AT_E': 'NOT_ASSESSED_PREREQUISITE', 'snapshot': 'not validated'}
+[L1 per-case request limit (5): retries consume it; another case is unaffected]
+session S1: COMPLETED; requests this ledger: 8; bytes known: 1440
+  L1: census E n/a (disclosure only) | final: GAP: SELECTION_UNRESOLVED (REMAINED_UNRESOLVED); provisional candidate None
+    pass1 SELECTION_UNRESOLVED None; W None; pass2 SELECTION_UNRESOLVED; concepts {'Revenues': 'LIMIT: PER_CASE_REQUESTS', 'RevenueFromContractWithCustomerExcludingAssessedTax': 'LIMIT: PER_CASE_REQUESTS'}
+    notion (a): NOT_ASSESSED_PREREQUISITE  ['NO_WINDOW']
+    support basis FILED_ONLY: False; blockers []; competing primary-document bindings {}
+    U_s: NOT_ASSESSED_PREREQUISITE: SELECTION_UNRESOLVED; K(E, T): GAP: K_COVERAGE_UNESTABLISHED; validation: {'all': 'NOT_ASSESSED_PREREQUISITE', 'snapshot': 'not validated'}
+  L1b: census E n/a (disclosure only) | final: E_SELECTED 2025-12-31 (CONFIRMED)
+    pass1 E_SELECTED 2025-12-31; W 2025-12-31; pass2 E_SELECTED; concepts {'Revenues': 'PARSED', 'RevenueFromContractWithCustomerExcludingAssessedTax': 'NO_SUCH_CONCEPT'}
+    notion (a): COMPLETE  []
+    support basis FILED_ONLY: False; blockers []; competing primary-document bindings {}
+    U_s: 1; K(E, T): GAP: K_COVERAGE_UNESTABLISHED; validation: {'VALUE_CONFLICT': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'MISSING_PERIOD_IDENTITY': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'REPORTED_IDENTITY_CONFLICT': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'UNSUITABLE_BASIS': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'NO_NET_DEBT_AT_E': 'NOT_ASSESSED_PREREQUISITE', 'snapshot': 'not validated'}
+[L2 aggregate request limit (5) across cases]
+session S1: COMPLETED; requests this ledger: 5; bytes known: 766
+  L2a: census E n/a (disclosure only) | final: E_SELECTED 2025-12-31 (CONFIRMED)
+    pass1 E_SELECTED 2025-12-31; W 2025-12-31; pass2 E_SELECTED; concepts {'Revenues': 'PARSED', 'RevenueFromContractWithCustomerExcludingAssessedTax': 'NO_SUCH_CONCEPT'}
+    notion (a): COMPLETE  []
+    support basis FILED_ONLY: False; blockers []; competing primary-document bindings {}
+    U_s: 1; K(E, T): GAP: K_COVERAGE_UNESTABLISHED; validation: {'VALUE_CONFLICT': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'MISSING_PERIOD_IDENTITY': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'REPORTED_IDENTITY_CONFLICT': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'UNSUITABLE_BASIS': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'NO_NET_DEBT_AT_E': 'NOT_ASSESSED_PREREQUISITE', 'snapshot': 'not validated'}
+  L2b: census E n/a (disclosure only) | final: GAP: SELECTION_UNRESOLVED (REMAINED_UNRESOLVED); provisional candidate 2025-12-31
+    pass1 SELECTION_UNRESOLVED 2025-12-31; W 2025-12-31; pass2 SELECTION_UNRESOLVED; concepts {'Revenues': 'PARSED', 'RevenueFromContractWithCustomerExcludingAssessedTax': 'LIMIT: AGGREGATE_REQUESTS'}
+    notion (a): COMPLETE PROVISIONAL_WINDOW_ONLY []
+    support basis FILED_ONLY: False; blockers []; competing primary-document bindings {}
+    U_s: NOT_ASSESSED_PREREQUISITE: SELECTION_UNRESOLVED; K(E, T): GAP: K_COVERAGE_UNESTABLISHED; validation: {'all': 'NOT_ASSESSED_PREREQUISITE', 'snapshot': 'not validated'}
+[L5 aggregate byte threshold across cases]
+session S1: COMPLETED; requests this ledger: 2; bytes known: 396
+  L5a: census E n/a (disclosure only) | final: GAP: SELECTION_UNRESOLVED (REMAINED_UNRESOLVED); provisional candidate None
+    pass1 SELECTION_UNRESOLVED None; W None; pass2 SELECTION_UNRESOLVED; concepts {'Revenues': 'LIMIT: AGGREGATE_BYTES', 'RevenueFromContractWithCustomerExcludingAssessedTax': 'LIMIT: AGGREGATE_BYTES'}
+    notion (a): NOT_ASSESSED_PREREQUISITE  ['NO_WINDOW']
+    support basis FILED_ONLY: False; blockers []; competing primary-document bindings {}
+    U_s: NOT_ASSESSED_PREREQUISITE: SELECTION_UNRESOLVED; K(E, T): GAP: K_COVERAGE_UNESTABLISHED; validation: {'all': 'NOT_ASSESSED_PREREQUISITE', 'snapshot': 'not validated'}
+  L5b: census E n/a (disclosure only) | final: GAP: SELECTION_UNRESOLVED (REMAINED_UNRESOLVED); provisional candidate None
+    pass1 SELECTION_UNRESOLVED None; W None; pass2 SELECTION_UNRESOLVED; concepts {'Revenues': 'LIMIT: AGGREGATE_BYTES', 'RevenueFromContractWithCustomerExcludingAssessedTax': 'LIMIT: AGGREGATE_BYTES'}
+    notion (a): NOT_ASSESSED_PREREQUISITE  ['NO_WINDOW']
+    support basis FILED_ONLY: False; blockers []; competing primary-document bindings {}
+    U_s: NOT_ASSESSED_PREREQUISITE: SELECTION_UNRESOLVED; K(E, T): GAP: K_COVERAGE_UNESTABLISHED; validation: {'all': 'NOT_ASSESSED_PREREQUISITE', 'snapshot': 'not validated'}
+[L3 per-case byte threshold: the in-flight response may overshoot by one response]
+session S1: COMPLETED; requests this ledger: 2; bytes known: 697
+  L3: census E n/a (disclosure only) | final: GAP: SELECTION_UNRESOLVED (REMAINED_UNRESOLVED); provisional candidate None
+    pass1 SELECTION_UNRESOLVED None; W None; pass2 SELECTION_UNRESOLVED; concepts {'Revenues': 'LIMIT: CASE_BYTES', 'RevenueFromContractWithCustomerExcludingAssessedTax': 'LIMIT: CASE_BYTES'}
+    notion (a): NOT_ASSESSED_PREREQUISITE  ['NO_WINDOW']
+    support basis FILED_ONLY: False; blockers []; competing primary-document bindings {}
+    U_s: NOT_ASSESSED_PREREQUISITE: SELECTION_UNRESOLVED; K(E, T): GAP: K_COVERAGE_UNESTABLISHED; validation: {'all': 'NOT_ASSESSED_PREREQUISITE', 'snapshot': 'not validated'}
+[L4 elapsed threshold (10 s, 4 s per response)]
+session S1: COMPLETED; requests this ledger: 3; bytes known: 838
+  L4: census E n/a (disclosure only) | final: GAP: SELECTION_UNRESOLVED (REMAINED_UNRESOLVED); provisional candidate None
+    pass1 SELECTION_UNRESOLVED None; W None; pass2 SELECTION_UNRESOLVED; concepts {'Revenues': 'LIMIT: ELAPSED', 'RevenueFromContractWithCustomerExcludingAssessedTax': 'LIMIT: ELAPSED'}
+    notion (a): NOT_ASSESSED_PREREQUISITE  ['NO_WINDOW']
+    support basis FILED_ONLY: False; blockers []; competing primary-document bindings {}
+    U_s: NOT_ASSESSED_PREREQUISITE: SELECTION_UNRESOLVED; K(E, T): GAP: K_COVERAGE_UNESTABLISHED; validation: {'all': 'NOT_ASSESSED_PREREQUISITE', 'snapshot': 'not validated'}
+
+Expectations checked: 265; not holding: 0
+Negative controls (each mutant must be caught):
+  NC1 selector drops a newer blocker: caught (14 expectation(s) fail; first: U3 newer row filed 2026-09-30 blocks the older date: got ('E_SELECTED', '2025-12-31'), expected ('SELECTION_UN)
+  NC2 accounting resets totals on restart: caught (9 expectation(s) fail; first: R1 resumed session makes no request: got (4, 4), expected (0, 0))
+  NC3 missing start treated as a known non-annual duration: caught (2 expectation(s) fail; first: U2 missing start: membership uncertain: got ('KNOWN_NON_ANNUAL', 'OUTSIDE_DEFINITION', True), expected ('DURAT)
+  NC4 a recorded 404 required to have a body file: caught (4 expectation(s) fail; first: RU1 verified states: got ['REUSED_BODY', 'REUSED_BODY', 'REUSE_REFUSED'], expected ['REUSED_BODY', 'REUSED_BOD)
+  NC5 unknown bytes and elapsed treated as zero: caught (4 expectation(s) fail; first: R1 resumed session makes no request: got (4, 4), expected (0, 0))
+  NC6 U(D) > T treated as publication after T (row dropped): caught (6 expectation(s) fail; first: U3 newer row filed 2026-09-30 blocks the older date: got ('E_SELECTED', '2025-12-31'), expected ('SELECTION_UN)
+
+All expectations hold and every negative control is caught.

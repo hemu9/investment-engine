@@ -1,0 +1,141 @@
+diff --git a/harness_r2.py b/harness_r3.py
+index fc6a270..48779a5 100644
+--- a/harness_r2.py
++++ b/harness_r3.py
+@@ -1,6 +1,17 @@
+-"""Comparison metadata and snapshot slice: offline research harness, REVISION 2 (synthetic repair only).
+-
+-Repairs five defect groups reproduced against revision 1 (harness.py at 18bc155, kept byte-for-byte; see
++"""Comparison metadata and snapshot slice: offline research harness, REVISION 3 (synthetic repair only).
++
++Revision 3 (a copy of harness_r2.py, which is kept byte-for-byte) repairs two defects reproduced against revision 2
++(reproduce_r2.py, output_reproduce_r2.txt):
++  R3-1 U_s membership is three-valued. A listing whose filing-date upper bound U(D) exceeds T leaves membership
++       UNRESOLVED (AVAILABILITY_UNRESOLVED): no earliest-publication bound exists, so U(D) > T never establishes
++       non-membership. Only a definitively failed form or filing-date test establishes it. Agreement among
++       listings never turns an unresolved predicate into a determined result;
++  R3-2 the approved request spacing is carried across sessions: the latest dispatch recorded in the ledger, for any
++       URL, bounds the next dispatch, and limits are rechecked after the resulting wait.
++It also states explicitly, in the report, when E rests on FILED_ONLY support with no listing cross-check because
++the submissions record is unusable (owner disposition, 2026-11-01).
++
++Revision 2 repaired five defect groups reproduced against revision 1 (harness.py at 18bc155, kept byte-for-byte; see
+ reproduce_r1.py and output_reproduce_r1.txt):
+   1. planning, acquisition/reuse, parsing and incorporation are separate steps. Every planned page with a usable
+      body contributes its listings whatever its delivery route (fresh, verified reuse, prior session, stored);
+@@ -24,7 +35,7 @@ import os
+ import re
+ import sys
+ 
+-REVISION = "r2"
++REVISION = "r3"
+ HERE = os.path.dirname(os.path.abspath(__file__))
+ REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
+ 
+@@ -339,10 +350,24 @@ def finalize(p1, p2, w):
+ 
+ # ---------------------------------------------------------------------------------------------------------------
+ # Repair 5: U_s membership, with unresolved membership kept apart from determined results.
++def listing_decision(r, e_date):
++    """R3-1: one well-formed listing's U_s decision, three-valued. Returns (True | False | None, reasons).
++    False only when a test definitively fails (form outside the four forms, or filed before E); True only when
++    every test holds, including U(D) <= T; None when the only open test is availability (U(D) > T)."""
++    if r["form"] not in r3.FORMS:
++        return False, []
++    if r["date"] < e_date:
++        return False, []
++    if upper_bound(r["date"]) <= T:
++        return True, []
++    return None, [f"AVAILABILITY_UNRESOLVED@{r['date'].isoformat()}"]
++
++
+ def us_membership(listings, e):
+     """A listing set's U_s decision per accession. Determined only when every listing of the accession is well
+-    formed and all give the same decision. Disagreement or a malformed field leaves membership unresolved; it is
+-    never read as non-membership. Listings without a usable accession are reported as unidentified."""
++    formed and every listing gives the same determined decision. A malformed field or unresolved availability
++    leaves membership unresolved, with every reason kept; it is never read as non-membership, and agreement among
++    listings does not resolve it. Listings without a usable accession are reported as unidentified."""
+     e_date = dt.date.fromisoformat(e)
+     groups, unidentified = {}, []
+     for rec in listings:
+@@ -354,7 +379,8 @@ def us_membership(listings, e):
+     out = {"members": [], "non_members": [], "unresolved": [], "unidentified": unidentified, "listing_conflicts": []}
+     for acc in sorted(groups):
+         recs = groups[acc]
+-        if len({(json.dumps(r["raw"].get("form")), json.dumps(r["raw"].get("filingDate"))) for r in recs}) > 1:
++        differ = len({(json.dumps(r["raw"].get("form")), json.dumps(r["raw"].get("filingDate"))) for r in recs}) > 1
++        if differ:
+             out["listing_conflicts"].append(acc)
+         decisions, reasons = set(), []
+         for r in recs:
+@@ -362,9 +388,11 @@ def us_membership(listings, e):
+                 decisions.add(None)
+                 reasons += [x for x in r["reasons"] if x in ("FORM_MALFORMED", "FILING_DATE_MALFORMED")]
+             else:
+-                decisions.add(r["form"] in r3.FORMS and upper_bound(r["date"]) <= T and r["date"] >= e_date)
++                d, why = listing_decision(r, e_date)
++                decisions.add(d)
++                reasons += why
+         if None in decisions or len(decisions) > 1:
+-            if len(decisions - {None}) > 1:
++            if differ:
+                 reasons.append("CONFLICTING_LISTINGS")
+             out["unresolved"].append({"acc": acc, "reasons": sorted(set(reasons)),
+                                       "listings": [(r["source"], r["raw"].get("form"), r["raw"].get("filingDate"))
+@@ -491,6 +519,13 @@ def frozen_plan(ledger, case, step):
+     return None
+ 
+ 
++def carried_dispatch_time(ledger, session):
++    """R3-2: the latest request dispatch recorded in the ledger by any earlier session (any URL), or None. All
++    sessions in one ledger run under one authorization in this harness; a new authorization is not implemented."""
++    ts = [e["t"] for e in ledger if e["type"] == "attempt_start" and e["session"] != session]
++    return max(ts) if ts else None
++
++
+ def plan_step2(q, step1_plan, cap, handled=()):
+     """Repair 1/2: step-2 candidates are the Q(W) pages outside the step-1 plan, in protocol order, whatever their
+     delivery route or attempt history. The first `cap` form the plan; the rest are CAP. `handled` (pages already
+@@ -775,7 +810,8 @@ class Run:
+         for e in self.ledger:
+             if e["type"] == "attempt_end" and e.get("raw"):
+                 self.raw_names[e["url"]] = e["raw"]
+-        self.log("session_start", authorization=self.authorization)
++        self.last_start = carried_dispatch_time(self.ledger, self.session)      # R3-2
++        self.log("session_start", authorization=self.authorization, carried_dispatch=self.last_start)
+         try:
+             for case in self.cases:
+                 self.m1a(case)
+@@ -797,6 +833,23 @@ class Run:
+ 
+ 
+ # ---------------------------------------------------------------------------------------------------------------
++def report_support(res, m):
++    """Owner disposition 2026-11-01: when E rests on FILED_ONLY support, show it, and show when no listing
++    cross-check was possible because the submissions record is unusable. Bounded selection only: it establishes
++    neither metadata completeness nor a validated snapshot."""
++    if res["final"]["outcome"] != "E_SELECTED":
++        return []
++    bases = sorted({r["basis"] for r in res["pass2_rows"]
++                    if r["primary"] == "CANDIDATE_SUPPORT" and r["end"] == res["final"]["E"]})
++    line = f"    selection support at E: bases {bases}"
++    if m["recent_state"] != "PARSED":
++        line += (f"; NO LISTING CROSS-CHECK: submissions record {m['recent_state']}"
++                 + (f" ({m['recent_reason']})" if m["recent_reason"] else "")
++                 + "; bounded slice selection only: establishes neither metadata completeness nor a validated "
++                   "snapshot")
++    return [line]
++
++
+ def report_membership(res):
+     """Repair 5: known members, determined non-members, unresolved membership with its listings and reasons, and
+     unidentified listings, each shown; U_s determination is reported apart from metadata completeness."""
+@@ -844,6 +897,7 @@ def report(run):
+         lines.append(f"    support basis FILED_ONLY: {bool(res.get('FILED_ONLY_support'))}; blockers {blockers}; "
+                      f"competing primary-document bindings {res['binding_conflicts']}; listing limitations "
+                      f"{len(res['listing_limitations'])}")
++        lines += report_support(res, m)
+         lines += report_membership(res)
+         lines.append(f"    K(E, T): {res['K']}; validation: {res['validation']}")
+     return lines

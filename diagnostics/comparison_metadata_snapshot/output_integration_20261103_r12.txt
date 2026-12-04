@@ -1,0 +1,16 @@
+End-to-end integration checks (synthetic 13-case campaign; fresh pipeline.py processes; network blocked).
+No real issuer, CIK or fact. Not collection; not a preregistration freeze.
+
+Expectations checked: 39; not holding: 0
+Negative controls (each must fail on its intended check, without an unrelated exception):
+  NI1 synthetic-mode guard off (a non-synthetic preregistration run): caught on its intended check (1 intended, 0 other; no exception)
+  NI2 fresh fallback for a refused reuse input: caught on its intended check (1 intended, 2 other; no exception)
+  NI3 render through the durable source ledger: caught on its intended check (1 intended, 0 other; no exception)
+  NI4 session authorization not taken from the preregistration: caught on its intended check (1 intended, 11 other; no exception)
+  NI5 resumed sessions restart the clock at 0: caught on its intended check (1 intended, 3 other; no exception)
+
+Limits: mocked I/O and a fake clock; one local filesystem; the aggregate-byte threshold is exercised here
+at reduced scale (2.5 MB, labelled) and at full scale in acceptance_checks.py; no real transport, TLS,
+server behaviour or real data.
+
+All expectations hold and every negative control is caught as intended.

@@ -1,0 +1,18 @@
+Self-review reproduction, round 7, against 1733e07 (temporary worktree). Synthetic only; network blocked.
+
+REPRODUCED  SR7-1 a live session with --t0 above the recorded timeline retries without the approved 2 s backoff in actual time, while its ledger shows the backoff kept
+    with --t0 last+100: statuses ['STOPPED_CLEANLY', 'STOPPED_CLEANLY']; retry arrived 0.0 s (actual) after the 503 ended; ledger gap 100.0 s. Control without --t0: 2.0 s actual
+REPRODUCED  SR7-2 a run ID containing ../ puts the raw store and its bodies outside the run root's data directory
+    run exit 0 STOPPED_CLEANLY; directory beside the run root exists: True; files there: 5
+REPRODUCED  SR7-3 duplicate keys accepted, last value wins (freeze run ID; authorization record freeze sha256)
+    run [0, 'STOPPED_CLEANLY']; first run_id in the file RUN-AS-READ-FIRST-BY-A-REVIEWER, binding records RUN-SYNTHETIC-MAIN; prepare with a duplicated execution_freeze_sha256 (first value names another freeze): [0, []]
+REPRODUCED  SR7-4 a sourceless module and a symlinked module loaded from the repository are not reported unpinned
+    loaded ['sr7_sourceless_probe.pyc', 'sr7_linked_probe.py']; check_code problems []
+REPRODUCED  SR7-5 a repository file named like a standard-library module passes the point-of-use check and is imported by the first live request's host-name encoding
+    check problems []; encodings.idna loaded before the request: False; imported afterwards from the repository: stringprep.py (LookupError)
+REPRODUCED  SR7-6 SIGHUP inside a request ends the process; the attempt has no end and the run stays stopped
+    S1 return code -1 (killed by signal 1); S2 [exit, status, requests sent] [0, 'COMPLETED', 0]; unknown bytes ['https://data.sec.gov/submissions/CIK0000009005-submissions-003.json attempt 1 (session S1)']; unknown elapsed ['session S1: no session_stop']
+REPRODUCED  SR7-7 line breaks in a session ID and an authorization ID are written into report.md as headings
+    run [0, 'STOPPED_CLEANLY']; render [0, 'WRITTEN']; lines in the report: ['## Heading added by the authorization ID', '## Heading added by the session ID closed']
+
+7 of 7 reproduced.

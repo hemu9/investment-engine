@@ -1,0 +1,191 @@
+Comparison metadata/snapshot slice: harness revision 2 offline checks (synthetic only; network blocked).
+Not collection, not phase P, not analysis of any real issuer fact.
+Originals verified byte-for-byte: harness.py 06f569fbd64a, fixtures.py 7f96cd59612a, checks.py a3b7a19e92ba, output.txt 052b96177fc6
+Pinned helpers: src/investment_engine/point_in_time/market_data.py 5fb7efd3db56, src/investment_engine/point_in_time/period_identity.py 6f360c69f3c9, diagnostics/comparison_feasibility_pilot/workflow_r3.py ce1ef1e946b9
+
+A. Original expectations (checks.py, unmodified) on r2 with corrected fixtures: 265 checked.
+B. r1 on original fixtures vs r2 on corrected fixtures (final outcome; request ledger):
+  S01  r1 E_SELECTED 2025-12-31 | r2 E_SELECTED 2025-12-31 | ledger identical
+  S02  r1 E_SELECTED 2023-12-31 | r2 E_SELECTED 2023-12-31 | ledger identical
+  S03  r1 SELECTION_UNRESOLVED None | r2 SELECTION_UNRESOLVED None | ledger identical
+  S04  r1 SELECTION_UNRESOLVED 2024-12-31 | r2 SELECTION_UNRESOLVED 2024-12-31 | ledger identical
+  S05  r1 E_SELECTED 2025-12-31 | r2 E_SELECTED 2025-12-31 | ledger identical
+  S06  r1 SELECTION_UNRESOLVED 2025-06-30 | r2 SELECTION_UNRESOLVED 2025-06-30 | ledger identical
+  S07  r1 E_SELECTED 2025-12-31 | r2 E_SELECTED 2025-12-31 | ledger identical
+  S08  r1 NO_VISIBLE_ANNUAL_REVENUE None | r2 NO_VISIBLE_ANNUAL_REVENUE None | ledger identical
+  S09  r1 SELECTION_UNRESOLVED None | r2 SELECTION_UNRESOLVED None | ledger identical
+  S10  r1 SELECTION_UNRESOLVED 2025-12-31 | r2 SELECTION_UNRESOLVED 2025-12-31 | ledger identical
+  S11  r1 SELECTION_UNRESOLVED 2025-12-31 | r2 SELECTION_UNRESOLVED 2025-12-31 | ledger identical
+  S12  r1 SELECTION_UNRESOLVED 2025-12-31 | r2 SELECTION_UNRESOLVED 2025-12-31 | ledger identical
+  S13  r1 E_SELECTED 2025-12-31 | r2 E_SELECTED 2025-12-31 | ledger identical
+  S14  r1 E_SELECTED 2025-12-31 | r2 E_SELECTED 2025-12-31 | ledger identical
+  S15  r1 E_SELECTED 2025-12-31 | r2 E_SELECTED 2025-12-31 | ledger identical
+  S16  r1 E_SELECTED 2025-12-31 | r2 E_SELECTED 2025-12-31 | ledger identical
+  S17  r1 E_SELECTED 2025-12-31 | r2 E_SELECTED 2025-12-31 | ledger identical
+  L1   r1 SELECTION_UNRESOLVED None | r2 SELECTION_UNRESOLVED None | ledger identical
+  L1b  r1 E_SELECTED 2025-12-31 | r2 E_SELECTED 2025-12-31 | ledger identical
+  L2a  r1 E_SELECTED 2025-12-31 | r2 E_SELECTED 2025-12-31 | ledger identical
+  L2b  r1 SELECTION_UNRESOLVED 2025-12-31 | r2 SELECTION_UNRESOLVED 2025-12-31 | ledger identical
+  L5a  r1 SELECTION_UNRESOLVED None | r2 SELECTION_UNRESOLVED None | ledger identical
+  L5b  r1 SELECTION_UNRESOLVED None | r2 SELECTION_UNRESOLVED None | ledger identical
+  L3   r1 SELECTION_UNRESOLVED None | r2 SELECTION_UNRESOLVED None | ledger identical
+  L4   r1 SELECTION_UNRESOLVED None | r2 SELECTION_UNRESOLVED None | ledger identical
+C. Unmodified original fixtures under r2 (identity binding refuses "cik": "synthetic"):
+  S01  recent UNUSABLE_IDENTITY (MALFORMED_CIK) -> E_SELECTED 2025-12-31; requests 3
+  S02  recent UNUSABLE_IDENTITY (MALFORMED_CIK) -> E_SELECTED 2023-12-31; requests 3
+  S03  recent UNUSABLE_IDENTITY (MALFORMED_CIK) -> E_SELECTED 2023-12-31; requests 3
+  S04  recent UNUSABLE_IDENTITY (MALFORMED_CIK) -> E_SELECTED 2025-12-31; requests 3
+  S05  recent UNUSABLE_IDENTITY (MALFORMED_CIK) -> E_SELECTED 2025-12-31; requests 3
+  S06  recent UNUSABLE_IDENTITY (MALFORMED_CIK) -> SELECTION_UNRESOLVED 2025-06-30; requests 3
+  S07  recent UNUSABLE_IDENTITY (MALFORMED_CIK) -> SELECTION_UNRESOLVED 2024-12-31; requests 3
+  S08  recent UNUSABLE_IDENTITY (MALFORMED_CIK) -> NO_VISIBLE_ANNUAL_REVENUE None; requests 3
+  S09  recent UNUSABLE_IDENTITY (MALFORMED_CIK) -> SELECTION_UNRESOLVED None; requests 3
+  S10  recent UNUSABLE_IDENTITY (MALFORMED_CIK) -> SELECTION_UNRESOLVED 2025-12-31; requests 5
+  S11  recent UNUSABLE_IDENTITY (MALFORMED_CIK) -> SELECTION_UNRESOLVED 2025-12-31; requests 3
+  S12  recent UNUSABLE_IDENTITY (MALFORMED_CIK) -> SELECTION_UNRESOLVED 2025-12-31; requests 3
+  S13  recent UNUSABLE_IDENTITY (MALFORMED_CIK) -> E_SELECTED 2025-12-31; requests 3
+  S14  recent UNUSABLE_IDENTITY (MALFORMED_CIK) -> E_SELECTED 2025-12-31; requests 3
+  S15  recent UNUSABLE_IDENTITY (MALFORMED_CIK) -> E_SELECTED 2025-12-31; requests 3
+  S16  recent UNUSABLE_IDENTITY (MALFORMED_CIK) -> E_SELECTED 2025-12-31; requests 3
+  S17  recent UNPARSEABLE (NOT_A_SUBMISSIONS_RECORD) -> E_SELECTED 2025-12-31; requests 3
+  L1   recent UNUSABLE_IDENTITY (MALFORMED_CIK) -> E_SELECTED 2025-12-31; requests 3
+  L1b  recent UNUSABLE_IDENTITY (MALFORMED_CIK) -> E_SELECTED 2025-12-31; requests 3
+  L2a  recent UNUSABLE_IDENTITY (MALFORMED_CIK) -> E_SELECTED 2025-12-31; requests 3
+  L2b  recent UNUSABLE_IDENTITY (MALFORMED_CIK) -> SELECTION_UNRESOLVED 2025-12-31; requests 2
+  L5a  recent UNUSABLE_IDENTITY (MALFORMED_CIK) -> SELECTION_UNRESOLVED None; requests 1
+  L5b  recent UNUSABLE_IDENTITY (MALFORMED_CIK) -> SELECTION_UNRESOLVED None; requests 1
+  L3   recent UNUSABLE_IDENTITY (MALFORMED_CIK) -> SELECTION_UNRESOLVED 2025-12-31; requests 2
+  L4   recent UNUSABLE_IDENTITY (MALFORMED_CIK) -> E_SELECTED 2025-12-31; requests 3
+
+Repaired-case reports (r2):
+[ID1 foreign record (cik '0000000099')]
+session S1: COMPLETED; requests this ledger: 3; bytes known: 476
+  ID1: census E n/a (disclosure only) | final: GAP: SELECTION_UNRESOLVED (REMAINED_UNRESOLVED); provisional candidate 2024-12-31
+    pass1 SELECTION_UNRESOLVED 2024-12-31; W 2024-12-31; pass2 SELECTION_UNRESOLVED; concepts {'Revenues': 'PARSED', 'RevenueFromContractWithCustomerExcludingAssessedTax': 'NO_SUCH_CONCEPT'}
+    submissions record: UNUSABLE_IDENTITY (MISMATCHED_CIK); plan step 1 0 pages, capped []; step 2 [], capped []
+    notion (a) metadata enumeration: NOT_ASSESSED_PREREQUISITE  ['NOT_ASSESSED_PREREQUISITE: RECENT_BLOCK_UNUSABLE_IDENTITY']
+    support basis FILED_ONLY: False; blockers ['Revenues/USD[0]']; competing primary-document bindings {}; listing limitations 0
+    U_s: NOT_ASSESSED_PREREQUISITE: SELECTION_UNRESOLVED
+    K(E, T): GAP: K_COVERAGE_UNESTABLISHED; validation: {'all': 'NOT_ASSESSED_PREREQUISITE', 'snapshot': 'not validated'}
+[ID2 cik missing]
+session S1: COMPLETED; requests this ledger: 3; bytes known: 455
+  ID2: census E n/a (disclosure only) | final: GAP: SELECTION_UNRESOLVED (REMAINED_UNRESOLVED); provisional candidate 2024-12-31
+    pass1 SELECTION_UNRESOLVED 2024-12-31; W 2024-12-31; pass2 SELECTION_UNRESOLVED; concepts {'Revenues': 'PARSED', 'RevenueFromContractWithCustomerExcludingAssessedTax': 'NO_SUCH_CONCEPT'}
+    submissions record: UNUSABLE_IDENTITY (MISSING_CIK); plan step 1 0 pages, capped []; step 2 [], capped []
+    notion (a) metadata enumeration: NOT_ASSESSED_PREREQUISITE  ['NOT_ASSESSED_PREREQUISITE: RECENT_BLOCK_UNUSABLE_IDENTITY']
+    support basis FILED_ONLY: False; blockers ['Revenues/USD[0]']; competing primary-document bindings {}; listing limitations 0
+    U_s: NOT_ASSESSED_PREREQUISITE: SELECTION_UNRESOLVED
+    K(E, T): GAP: K_COVERAGE_UNESTABLISHED; validation: {'all': 'NOT_ASSESSED_PREREQUISITE', 'snapshot': 'not validated'}
+[ID3 cik 'synthetic' (the original fixture form)]
+session S1: COMPLETED; requests this ledger: 3; bytes known: 475
+  ID3: census E n/a (disclosure only) | final: GAP: SELECTION_UNRESOLVED (REMAINED_UNRESOLVED); provisional candidate 2024-12-31
+    pass1 SELECTION_UNRESOLVED 2024-12-31; W 2024-12-31; pass2 SELECTION_UNRESOLVED; concepts {'Revenues': 'PARSED', 'RevenueFromContractWithCustomerExcludingAssessedTax': 'NO_SUCH_CONCEPT'}
+    submissions record: UNUSABLE_IDENTITY (MALFORMED_CIK); plan step 1 0 pages, capped []; step 2 [], capped []
+    notion (a) metadata enumeration: NOT_ASSESSED_PREREQUISITE  ['NOT_ASSESSED_PREREQUISITE: RECENT_BLOCK_UNUSABLE_IDENTITY']
+    support basis FILED_ONLY: False; blockers ['Revenues/USD[0]']; competing primary-document bindings {}; listing limitations 0
+    U_s: NOT_ASSESSED_PREREQUISITE: SELECTION_UNRESOLVED
+    K(E, T): GAP: K_COVERAGE_UNESTABLISHED; validation: {'all': 'NOT_ASSESSED_PREREQUISITE', 'snapshot': 'not validated'}
+[ID4 cik true (boolean)]
+session S1: COMPLETED; requests this ledger: 3; bytes known: 468
+  ID4: census E n/a (disclosure only) | final: GAP: SELECTION_UNRESOLVED (REMAINED_UNRESOLVED); provisional candidate 2024-12-31
+    pass1 SELECTION_UNRESOLVED 2024-12-31; W 2024-12-31; pass2 SELECTION_UNRESOLVED; concepts {'Revenues': 'PARSED', 'RevenueFromContractWithCustomerExcludingAssessedTax': 'NO_SUCH_CONCEPT'}
+    submissions record: UNUSABLE_IDENTITY (MALFORMED_CIK); plan step 1 0 pages, capped []; step 2 [], capped []
+    notion (a) metadata enumeration: NOT_ASSESSED_PREREQUISITE  ['NOT_ASSESSED_PREREQUISITE: RECENT_BLOCK_UNUSABLE_IDENTITY']
+    support basis FILED_ONLY: False; blockers ['Revenues/USD[0]']; competing primary-document bindings {}; listing limitations 0
+    U_s: NOT_ASSESSED_PREREQUISITE: SELECTION_UNRESOLVED
+    K(E, T): GAP: K_COVERAGE_UNESTABLISHED; validation: {'all': 'NOT_ASSESSED_PREREQUISITE', 'snapshot': 'not validated'}
+[ID5 cik as JSON integer 75]
+session S1: COMPLETED; requests this ledger: 3; bytes known: 466
+  ID5: census E n/a (disclosure only) | final: E_SELECTED 2025-12-31 (CONFIRMED)
+    pass1 E_SELECTED 2025-12-31; W 2025-12-31; pass2 E_SELECTED; concepts {'Revenues': 'PARSED', 'RevenueFromContractWithCustomerExcludingAssessedTax': 'NO_SUCH_CONCEPT'}
+    submissions record: PARSED; plan step 1 0 pages, capped []; step 2 [], capped []
+    notion (a) metadata enumeration: COMPLETE  []
+    support basis FILED_ONLY: False; blockers []; competing primary-document bindings {}; listing limitations 0
+    U_s known members: 1 ['75-F1']; determined outside U_s by their own listings: 0; U_s determination: COMPLETE []; listing conflicts []
+    K(E, T): GAP: K_COVERAGE_UNESTABLISHED; validation: {'VALUE_CONFLICT': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'MISSING_PERIOD_IDENTITY': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'REPORTED_IDENTITY_CONFLICT': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'UNSUITABLE_BASIS': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'NO_NET_DEBT_AT_E': 'NOT_ASSESSED_PREREQUISITE', 'snapshot': 'not validated'}
+[ID6 cik '0000000076' (10 digits, zero-padded)]
+session S1: COMPLETED; requests this ledger: 3; bytes known: 476
+  ID6: census E n/a (disclosure only) | final: E_SELECTED 2025-12-31 (CONFIRMED)
+    pass1 E_SELECTED 2025-12-31; W 2025-12-31; pass2 E_SELECTED; concepts {'Revenues': 'PARSED', 'RevenueFromContractWithCustomerExcludingAssessedTax': 'NO_SUCH_CONCEPT'}
+    submissions record: PARSED; plan step 1 0 pages, capped []; step 2 [], capped []
+    notion (a) metadata enumeration: COMPLETE  []
+    support basis FILED_ONLY: False; blockers []; competing primary-document bindings {}; listing limitations 0
+    U_s known members: 1 ['76-F1']; determined outside U_s by their own listings: 0; U_s determination: COMPLETE []; listing conflicts []
+    K(E, T): GAP: K_COVERAGE_UNESTABLISHED; validation: {'VALUE_CONFLICT': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'MISSING_PERIOD_IDENTITY': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'REPORTED_IDENTITY_CONFLICT': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'UNSUITABLE_BASIS': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'NO_NET_DEBT_AT_E': 'NOT_ASSESSED_PREREQUISITE', 'snapshot': 'not validated'}
+[ID7 cik '77 ' (trailing space)]
+session S1: COMPLETED; requests this ledger: 3; bytes known: 469
+  ID7: census E n/a (disclosure only) | final: GAP: SELECTION_UNRESOLVED (REMAINED_UNRESOLVED); provisional candidate 2024-12-31
+    pass1 SELECTION_UNRESOLVED 2024-12-31; W 2024-12-31; pass2 SELECTION_UNRESOLVED; concepts {'Revenues': 'PARSED', 'RevenueFromContractWithCustomerExcludingAssessedTax': 'NO_SUCH_CONCEPT'}
+    submissions record: UNUSABLE_IDENTITY (MALFORMED_CIK); plan step 1 0 pages, capped []; step 2 [], capped []
+    notion (a) metadata enumeration: NOT_ASSESSED_PREREQUISITE  ['NOT_ASSESSED_PREREQUISITE: RECENT_BLOCK_UNUSABLE_IDENTITY']
+    support basis FILED_ONLY: False; blockers ['Revenues/USD[0]']; competing primary-document bindings {}; listing limitations 0
+    U_s: NOT_ASSESSED_PREREQUISITE: SELECTION_UNRESOLVED
+    K(E, T): GAP: K_COVERAGE_UNESTABLISHED; validation: {'all': 'NOT_ASSESSED_PREREQUISITE', 'snapshot': 'not validated'}
+[LS1 unidentifiable listings]
+session S1: COMPLETED; requests this ledger: 3; bytes known: 492
+  LS1: census E n/a (disclosure only) | final: E_SELECTED 2025-12-31 (CONFIRMED)
+    pass1 E_SELECTED 2025-12-31; W 2025-12-31; pass2 E_SELECTED; concepts {'Revenues': 'PARSED', 'RevenueFromContractWithCustomerExcludingAssessedTax': 'NO_SUCH_CONCEPT'}
+    submissions record: PARSED; plan step 1 0 pages, capped []; step 2 [], capped []
+    notion (a) metadata enumeration: COMPLETE  []
+    support basis FILED_ONLY: False; blockers []; competing primary-document bindings {}; listing limitations 2
+    U_s known members: 1 ['81-A1']; determined outside U_s by their own listings: 0; U_s determination: INCOMPLETE ['UNIDENTIFIED_LISTINGS:2']; listing conflicts []
+    unidentified listing recent[0]: ['ACCESSION_MALFORMED']; raw {'accessionNumber': None, 'filingDate': '2026-02-10', 'reportDate': '2025-12-31', 'form': '8-K', 'primaryDocument': 'doc.htm'}
+    unidentified listing recent[1]: ['ACCESSION_MALFORMED']; raw {'accessionNumber': ' 81-X ', 'filingDate': '2026-02-11', 'reportDate': '2025-12-31', 'form': '10-Q', 'primaryDocument': 'doc.htm'}
+    K(E, T): GAP: K_COVERAGE_UNESTABLISHED; validation: {'VALUE_CONFLICT': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'MISSING_PERIOD_IDENTITY': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'REPORTED_IDENTITY_CONFLICT': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'UNSUITABLE_BASIS': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'NO_NET_DEBT_AT_E': 'NOT_ASSESSED_PREREQUISITE', 'snapshot': 'not validated'}
+[LS2 malformed filing date on the supporting accession]
+session S1: COMPLETED; requests this ledger: 3; bytes known: 383
+  LS2: census E n/a (disclosure only) | final: E_SELECTED 2025-12-31 (CONFIRMED)
+    pass1 E_SELECTED 2025-12-31; W 2025-12-31; pass2 E_SELECTED; concepts {'Revenues': 'PARSED', 'RevenueFromContractWithCustomerExcludingAssessedTax': 'NO_SUCH_CONCEPT'}
+    submissions record: PARSED; plan step 1 0 pages, capped []; step 2 [], capped []
+    notion (a) metadata enumeration: COMPLETE  []
+    support basis FILED_ONLY: True; blockers []; competing primary-document bindings {}; listing limitations 1
+    U_s known members: 0 []; determined outside U_s by their own listings: 0; U_s determination: INCOMPLETE ['UNRESOLVED_MEMBERSHIP:1']; listing conflicts []
+    U_s membership UNRESOLVED 82-A1: ['FILING_DATE_MALFORMED']; listings [('recent', '10-K', '2026-02-30')]
+    K(E, T): GAP: K_COVERAGE_UNESTABLISHED; validation: {'VALUE_CONFLICT': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'MISSING_PERIOD_IDENTITY': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'REPORTED_IDENTITY_CONFLICT': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'UNSUITABLE_BASIS': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'NO_NET_DEBT_AT_E': 'NOT_ASSESSED_PREREQUISITE', 'snapshot': 'not validated'}
+[LS3 malformed form and primary document]
+session S1: COMPLETED; requests this ledger: 3; bytes known: 373
+  LS3: census E n/a (disclosure only) | final: E_SELECTED 2025-12-31 (CONFIRMED)
+    pass1 E_SELECTED 2025-12-31; W 2025-12-31; pass2 E_SELECTED; concepts {'Revenues': 'PARSED', 'RevenueFromContractWithCustomerExcludingAssessedTax': 'NO_SUCH_CONCEPT'}
+    submissions record: PARSED; plan step 1 0 pages, capped []; step 2 [], capped []
+    notion (a) metadata enumeration: COMPLETE  []
+    support basis FILED_ONLY: False; blockers []; competing primary-document bindings {}; listing limitations 1
+    U_s known members: 0 []; determined outside U_s by their own listings: 0; U_s determination: INCOMPLETE ['UNRESOLVED_MEMBERSHIP:1']; listing conflicts []
+    U_s membership UNRESOLVED 83-A1: ['FORM_MALFORMED']; listings [('recent', None, '2026-02-10')]
+    K(E, T): GAP: K_COVERAGE_UNESTABLISHED; validation: {'VALUE_CONFLICT': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'MISSING_PERIOD_IDENTITY': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'REPORTED_IDENTITY_CONFLICT': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'UNSUITABLE_BASIS': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'NO_NET_DEBT_AT_E': 'NOT_ASSESSED_PREREQUISITE', 'snapshot': 'not validated'}
+[LS4 10-K and 8-K listings of one accession]
+session S1: COMPLETED; requests this ledger: 4; bytes known: 697
+  LS4: census E n/a (disclosure only) | final: E_SELECTED 2025-12-31 (CONFIRMED)
+    pass1 E_SELECTED 2025-12-31; W 2025-12-31; pass2 E_SELECTED; concepts {'Revenues': 'PARSED', 'RevenueFromContractWithCustomerExcludingAssessedTax': 'NO_SUCH_CONCEPT'}
+    submissions record: PARSED; plan step 1 1 pages, capped []; step 2 [], capped []
+    notion (a) metadata enumeration: COMPLETE  []
+    support basis FILED_ONLY: False; blockers []; competing primary-document bindings {}; listing limitations 0
+    U_s known members: 0 []; determined outside U_s by their own listings: 1; U_s determination: INCOMPLETE ['UNRESOLVED_MEMBERSHIP:1']; listing conflicts ['84-A1']
+    U_s membership UNRESOLVED 84-A1: ['CONFLICTING_LISTINGS']; listings [('recent', '10-K', '2026-02-10'), ('CIK0000000084-submissions-001.json', '8-K', '2026-02-10')]
+    K(E, T): GAP: K_COVERAGE_UNESTABLISHED; validation: {'VALUE_CONFLICT': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'MISSING_PERIOD_IDENTITY': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'REPORTED_IDENTITY_CONFLICT': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'UNSUITABLE_BASIS': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'NO_NET_DEBT_AT_E': 'NOT_ASSESSED_PREREQUISITE', 'snapshot': 'not validated'}
+[LS5 conflicting listings that agree on membership]
+session S1: COMPLETED; requests this ledger: 4; bytes known: 700
+  LS5: census E n/a (disclosure only) | final: E_SELECTED 2025-12-31 (CONFIRMED)
+    pass1 E_SELECTED 2025-12-31; W 2025-12-31; pass2 E_SELECTED; concepts {'Revenues': 'PARSED', 'RevenueFromContractWithCustomerExcludingAssessedTax': 'NO_SUCH_CONCEPT'}
+    submissions record: PARSED; plan step 1 1 pages, capped []; step 2 [], capped []
+    notion (a) metadata enumeration: COMPLETE  []
+    support basis FILED_ONLY: False; blockers []; competing primary-document bindings {}; listing limitations 0
+    U_s known members: 1 ['85-A1']; determined outside U_s by their own listings: 1; U_s determination: COMPLETE []; listing conflicts ['85-A1']
+    K(E, T): GAP: K_COVERAGE_UNESTABLISHED; validation: {'VALUE_CONFLICT': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'MISSING_PERIOD_IDENTITY': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'REPORTED_IDENTITY_CONFLICT': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'UNSUITABLE_BASIS': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'NO_NET_DEBT_AT_E': 'NOT_ASSESSED_PREREQUISITE', 'snapshot': 'not validated'}
+
+Expectations checked: 427; not holding: 0
+Negative controls (each must fail on its intended check, without an unrelated exception):
+  NCR1 step-2 work list drops reused or attempted pages (revision 1): caught on its intended check (3 intended, 10 other; no exception); first: D1 S03 reuse: the reused step-2 page is consumed: got (('E_SELECTED', '2023-12-31', 'CONFIRMED'), 0,
+  NCR2 step-2 plan recomputed on restart from not-yet-attempted pages: caught on its intended check (6 intended, 16 other; no exception); first: CAP S14 restart after completion: no request, same plan, pages 27-28 still CAP: got (2, ['CIK0000000
+  NCR3 limits checked only before pacing and backoff: caught on its intended check (5 intended, 0 other; no exception); first: EL1 request start times: got [0.0, 2.05], expected [0.0]
+  NCR4 current-session unknown bytes ignored: caught on its intended check (1 intended, 0 other; no exception); first: UNK current-session unknown bytes block another request: got (None, [], 2, 120), expected ('STOPPED:
+  NCR5 submissions identity not checked: caught on its intended check (9 intended, 6 other; no exception); first: ID1 submissions identity: got ('PARSED', None), expected ('UNUSABLE_IDENTITY', 'MISMATCHED_CIK')
+  NCR6 listing fields not validated: caught on its intended check (6 intended, 0 other; no exception); first: LS1 members: got [' 81-X ', '81-A1'], expected ['81-A1']
+  NCR7 report hides unresolved membership (revision 1 form): caught on its intended check (2 intended, 0 other; no exception); first: REP LS4 report_has: got ['U_s membership UNRESOLVED 84-A1', "('recent', '10-K', '2026-02-10')", "('C
+  NC1 selector drops a newer blocker (revision 1 control, on r2): caught on its intended check (4 intended, 0 other; no exception); first: U3 newer row filed 2026-09-30 blocks the older date: got ('E_SELECTED', '2025-12-31'), expected ('SE
+  NC2 accounting resets totals on restart (on r2): caught on its intended check (9 intended, 0 other; no exception); first: R1 resumed session makes no request: got (4, 4), expected (0, 0)
+  NC3 missing start treated as non-annual (on r2): caught on its intended check (1 intended, 1 other; no exception); first: U2 missing start: membership uncertain: got ('KNOWN_NON_ANNUAL', 'OUTSIDE_DEFINITION', True), expect
+  NC4 recorded 404 required to have a body file (on r2): caught on its intended check (3 intended, 1 other; no exception); first: RU1 verified states: got ['REUSED_BODY', 'REUSED_BODY', 'REUSE_REFUSED'], expected ['REUSED_BODY', '
+  NC5 unknown bytes and elapsed treated as zero (on r2): caught on its intended check (4 intended, 0 other; no exception); first: R1 resumed session makes no request: got (4, 4), expected (0, 0)
+  NC6 U(D) > T treated as publication after T (on r2): caught on its intended check (2 intended, 0 other; no exception); first: U3 newer row filed 2026-09-30 blocks the older date: got ('E_SELECTED', '2025-12-31'), expected ('SE
+
+All expectations hold and every negative control is caught as intended.
