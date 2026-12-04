@@ -48,7 +48,7 @@ A fact that was public on 1 August 2026 but recorded by this system only in June
 - **Storage is in memory.** Repositories are append-only interfaces with in-memory implementations, plus a JSONL backend for source documents. Nothing else persists between processes.
 - **No language-model adapter is shipped for the research roles.** You inject the model call, and its output is validated. The only third-party import in the package is `anthropic`, loaded lazily by the Corpus V2 live-extraction provider. That is a restricted evaluation workflow whose collection has not begun. Nothing else needs it, so it is not a declared dependency.
 - **Point-in-time controls cover the data the engine stores, not what a language model already knows.** A model trained after T can bring post-T knowledge into an analysis of T.
-- **Daily orchestration is shadow-only, and in an `OPERATIONAL_REPLAY` run its change-discovery stage still reads `RESEARCH_AS_OF`.** See [Core principles](#core-principles).
+- **Daily orchestration is shadow-only, and in an `OPERATIONAL_REPLAY` run its change-discovery stage still reads facts with `RESEARCH_AS_OF`.** See [Core principles](#core-principles).
 - **Some tests need a restricted corpus** that is not public. On a fresh clone they are skipped, visibly (see [Running the tests](#running-the-tests)).
 - **One maintainer, and no stable API.** Versions are 0.x.
 
@@ -87,7 +87,7 @@ There are two point-in-time query modes, and they are never conflated ([`docs/da
 
 When public availability is uncertain, the engine uses the latest plausible bound, never a guessed exact time.
 
-Each point-in-time-sensitive feature states which of the two it implements. One consequence is worth knowing. In a daily run (`run_daily_engine`), the change-discovery stage always reads `RESEARCH_AS_OF`, even when the run's mode is `OPERATIONAL_REPLAY`, so it still uses a fact that was public by T but recorded later. An `OPERATIONAL_REPLAY` run is therefore not a faithful reconstruction of what the system had recorded by T. The per-stage semantics are documented in [`orchestration/daily_engine.py`](src/investment_engine/orchestration/daily_engine.py) and pinned by a test. Changing them is a methodology decision that needs a Method Change RFC.
+Each point-in-time-sensitive feature states which of the two it implements. One consequence is worth knowing. In a daily run (`run_daily_engine`), the change-discovery stage reads facts with `RESEARCH_AS_OF`, even when the run's mode is `OPERATIONAL_REPLAY`, so it still uses a fact that was public by T but recorded later. An `OPERATIONAL_REPLAY` run is therefore not a faithful reconstruction of what the system had recorded by T. The per-stage semantics are documented in [`orchestration/daily_engine.py`](src/investment_engine/orchestration/daily_engine.py) and pinned by a test. Changing them is a methodology decision that needs a Method Change RFC.
 
 **Four categories of record, kept separate.**
 

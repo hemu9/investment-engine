@@ -195,9 +195,12 @@ Case4AmbiguousExpectedEventTests`).
 reach every stage. The real per-stage semantics are:
 
   - Change Discovery (`ChangeDiscoveryEngine.evaluate()`, which takes no
-    `mode`) always reads facts, definitions and period identities with
-    `RESEARCH_AS_OF(as_of)`: what was public by `as_of`, whether or not
-    this system had recorded it by then.
+    `mode`) reads facts and period identities with `RESEARCH_AS_OF(as_of)`:
+    what was public by `as_of`, whether or not this system had recorded it
+    by then. Each fact's metric definition is read `RESEARCH_AS_OF` that
+    fact's own public time. Its other reads have fixed semantics of their
+    own: the latest data-health run recorded by `as_of`, and prior
+    candidates and rejections evaluated before `as_of`.
   - The Thesis Watch evaluation that Change Discovery triggers for a
     PROMOTED candidate always uses `OPERATIONAL_REPLAY`, as chosen inside
     `discovery_engine.py`.
