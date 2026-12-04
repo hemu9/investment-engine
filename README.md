@@ -54,7 +54,7 @@ A fact that was public on 1 August 2026 but recorded by this system only in June
 
 ### Contributing
 
-Open an issue before starting anything larger than a small fix. Anything that changes methodology or an architectural invariant follows [Change control](#change-control). Report security problems privately, as described in [`SECURITY.md`](SECURITY.md).
+See [`CONTRIBUTING.md`](CONTRIBUTING.md). In short: open an issue before starting anything larger than a small fix. Anything that changes methodology or an architectural invariant follows [Change control](#change-control). Report security problems privately, as described in [`SECURITY.md`](SECURITY.md).
 
 ---
 
@@ -180,7 +180,7 @@ tests/                   unittest suite, mirroring the package layout
 examples/                runnable examples on synthetic data, with their expected output
 docs/                    specification, implementation plan, designs, checkpoints, RFCs, decision records
 diagnostics/             read-only diagnostic scripts and their outputs, cited by decision records
-tools/                   test runner, CI helpers and local safety checks (the pre-commit privacy guard)
+tools/                   test runner, CI helpers and local safety checks (the pre-commit privacy guard; install it with tools/install_hooks.sh)
 data/                    local only, git-ignored (third-party source text; see "Running the tests")
 ```
 
