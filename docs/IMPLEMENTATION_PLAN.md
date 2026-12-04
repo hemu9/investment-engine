@@ -1262,6 +1262,33 @@ Where these are needed, the condition stays unresolved and is never treated as s
 - **Diagnostics:** `diagnostics/` and every embedded script and output are unchanged.
 - **Not run:** diagnostics and production tests.
 
+### 10.20 Public-repository baseline: PRs #63 and #64 (merged 2026-12-01 UTC); open specification-code gaps (recorded 2026-12-03 UTC)
+
+**This entry records; it authorizes nothing.** Neither PR changes methodology, the specification, engine code or any schema.
+
+- **PR #63:** head `2ff0c0d`, merged as `8bd2f7b` at 2026-12-01T07:43:37Z. It adds the top-level `README.md`. Documentation only.
+- **PR #64:** head `13e4d8f`, merged as `da5a750` at 2026-12-01T08:13:12Z. It brings `tools/privacy_guard.py` to `master` with 9 tests on synthetic data, adds secret and private-file patterns to `.gitignore`, and adds `SECURITY.md`. Repository settings were changed alongside, outside the diff:
+  - secret scanning and push protection;
+  - Dependabot alerts;
+  - private vulnerability reporting;
+  - a ruleset blocking force-push to and deletion of `master`;
+  - a read-only default `GITHUB_TOKEN`.
+
+**Open specification-code gaps.** These come from the public-maturity audit's finding E6, re-verified against the tree on 2026-12-03. They are reported, not resolved: `ENGINE_SPEC.md` is not changed.
+
+1. **`NEEDS_REPRICING`.** §3.3 lists it among the states the system must support; it has 0 occurrences in `src/`.
+2. **Evidence lineage.** §5 says that, as of the V2.2 approval, `EVIDENCE LINEAGE / DEPENDENCE GRAPH` was not yet implemented. `point_in_time/evidence_lineage.py` has shipped since. How much of the §81 requirement it covers is not assessed here. This is dated text, like the §82.10 note in §10.2.
+3. **§82.4 coverage.** The verification §82.4 cites (`ARCHITECTURE_V2_4_RECONCILIATION.md` §G) predates the Thesis Watch integration (`8b1473e`, 2026-09-24) and daily orchestration (PR #2). Checked on 2026-12-03 by `tests/architecture/test_package_boundaries.py`, the current state is:
+   - None of §82.4's eight packages imports `decision`, `counterfactuals` or `portfolio`, directly or at run time.
+   - One static path exists, a `TYPE_CHECKING`-only import: `change_discovery.discovery_engine` imports the `thesis_watch` package for one annotation, and that package's `__init__` reaches `decision` through `attention_queue`, `daily_brief` and `research_queue`.
+   - Packages §82.4 does not list import the downstream packages: `thesis_watch`, `orchestration` and `evaluation` import `decision`; `outcomes` imports `decision` and `counterfactuals`.
+
+   **Open owner questions:**
+   - whether §82.4 extends to transitive or type-only paths, or to packages it does not list;
+   - what "in either direction" means next to "downstream portfolio objectives may consume upstream research".
+
+   The test asserts only the unambiguous direction. It fails on any new path, without ruling on the existing one.
+
 ---
 
 ## Acceptance criteria for the next milestone (Phase 0.5 + Phase 1)
