@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "investment-engine"
-version = "0.0.1"
+version = "0.1.0"
 description = "Point-in-time evidence engine for auditable equity research. Research tool, not investment advice; no trading."
 readme = "README.md"
 license = "Apache-2.0"

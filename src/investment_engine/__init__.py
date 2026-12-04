@@ -9,4 +9,4 @@ docs/IMPLEMENTATION_PLAN.md §10 in the source repository. Start with its
 README.md and examples/point_in_time_replay.py.
 """
 
-__version__ = "0.0.1"
+__version__ = "0.1.0"
