@@ -68,7 +68,6 @@ class ClaimRepositoryContentHashTests(unittest.TestCase):
         self.bundle["claims"].add(self._copy_citing("COPY-1", source_content_hash=self.chunk.content_hash))
         self.assertIsNotNone(self.bundle["claims"].get("COPY-1"))
 
-    @unittest.expectedFailure
     def test_a_hash_not_matching_the_cited_chunk_is_refused(self) -> None:
         with self.assertRaisesRegex(ProvenanceError, "source_content_hash"):
             self.bundle["claims"].add(self._copy_citing("COPY-1", source_content_hash=_WRONG_HASH))
@@ -79,7 +78,6 @@ class ClaimRepositoryContentHashTests(unittest.TestCase):
                                                     source_content_hash=self.document.content_hash))
         self.assertIsNotNone(self.bundle["claims"].get("COPY-1"))
 
-    @unittest.expectedFailure
     def test_a_hash_not_matching_the_cited_document_is_refused_when_no_chunk_is_cited(self) -> None:
         with self.assertRaisesRegex(ProvenanceError, "source_content_hash"):
             self.bundle["claims"].add(self._copy_citing("COPY-1", source_chunk_id=None, source_content_hash=_WRONG_HASH))
@@ -87,20 +85,17 @@ class ClaimRepositoryContentHashTests(unittest.TestCase):
 
 
 class ExtractorContentHashTests(unittest.TestCase):
-    @unittest.expectedFailure
     def test_a_fabricated_model_supplied_hash_rejects_the_item(self) -> None:
         bundle, document, _chunk = _bundle([_fact(source_chunk_id="CHUNK-1", source_content_hash="deadbeef")])
         result = _extract(bundle, document)
         self.assertEqual(result.claims, ())
         self.assertEqual([r.reason for r in result.rejected_items], [ExtractionRejectionReason.PROVENANCE_VIOLATION])
 
-    @unittest.expectedFailure
     def test_the_stored_anchor_is_computed_from_the_cited_chunk(self) -> None:
         bundle, document, chunk = _bundle([_fact(source_chunk_id="CHUNK-1")])
         (claim,) = _extract(bundle, document).claims
         self.assertEqual(claim.supporting_evidence[0].source_content_hash, chunk.content_hash)
 
-    @unittest.expectedFailure
     def test_a_fact_with_no_cited_evidence_is_anchored_to_the_whole_document(self) -> None:
         bundle, document, _chunk = _bundle([{"claim_text": "Revenue grew.", "claim_type": "REVENUE"}])
         (claim,) = _extract(bundle, document).claims

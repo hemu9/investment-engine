@@ -184,6 +184,10 @@ class ResearchClaimRepository(ABC):
     def add(self, claim: ResearchClaim) -> None: ...
 
     @abstractmethod
+    def content_hash_of(self, reference: EvidenceReference) -> str:
+        """The content hash of what `reference` cites, computed by the system (see the in-memory implementation)."""
+
+    @abstractmethod
     def get(self, claim_id: str) -> Optional[ResearchClaim]:
         """Exact, atemporal lookup by permanent claim_id."""
 
@@ -243,6 +247,7 @@ class InMemoryResearchClaimRepository(ResearchClaimRepository):
             dependent_label=f"ResearchClaim {claim.claim_id!r}",
             dependency_label=f"its cited source document version {document.document_version_id!r}",
         )
+        cited_hash = document.content_hash
         if reference.source_chunk_id is not None:
             chunk = self._chunks.get(reference.source_chunk_id)
             if chunk is None:
@@ -256,6 +261,31 @@ class InMemoryResearchClaimRepository(ResearchClaimRepository):
                     f"belongs to document_version_id {chunk.document_version_id!r}, not the cited "
                     f"source_id {reference.source_id!r}"
                 )
+            cited_hash = chunk.content_hash
+        # The anchor must be the real hash of what is cited (docs/security.md §1), as MetricObservation and
+        # PriceObservation already require: the cited chunk's, or the cited document version's when no chunk is cited.
+        if reference.source_content_hash is not None and reference.source_content_hash != cited_hash:
+            raise ProvenanceError(
+                f"ResearchClaim {claim.claim_id!r}'s source_content_hash {reference.source_content_hash!r} does not "
+                f"match the actual content_hash {cited_hash!r} of the cited "
+                f"{'chunk ' + repr(reference.source_chunk_id) if reference.source_chunk_id is not None else 'document version ' + repr(reference.source_id)}"
+            )
+
+    def content_hash_of(self, reference: EvidenceReference) -> str:
+        """The content hash of what `reference` cites, computed by the system and never taken from the reference:
+        the cited chunk's hash, or the cited document version's own hash when no chunk is cited (the convention
+        open_world_discovery also follows). Raises ProvenanceError if the cited source or chunk does not exist."""
+        document = self._documents.get_version(reference.source_id)
+        if document is None:
+            raise ProvenanceError(f"source_id {reference.source_id!r} does not exist")
+        if reference.source_chunk_id is None:
+            return document.content_hash
+        chunk = self._chunks.get(reference.source_chunk_id)
+        if chunk is None or chunk.document_version_id != reference.source_id:
+            raise ProvenanceError(
+                f"source_chunk_id {reference.source_chunk_id!r} does not exist in document version {reference.source_id!r}"
+            )
+        return chunk.content_hash
 
     def get(self, claim_id: str) -> Optional[ResearchClaim]:
         return self._by_id.get(claim_id)
