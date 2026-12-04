@@ -96,7 +96,7 @@ class PrivacyGuardTest(unittest.TestCase):
         self.assertTrue(any("host name" in r for r in self.reasons()))
 
     def test_host_email_detection(self):
-        self.assertTrue(self.guard.host_email("sam@My-Laptop.local"))
+        self.assertTrue(self.guard.host_email("someone@Example-Laptop.local"))
         self.assertFalse(self.guard.host_email("123+user@users.noreply.github.com"))
         self.assertFalse(self.guard.host_email(""))
 
