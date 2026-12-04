@@ -1,5 +1,7 @@
 # Data Model
 
+> **Status note (2026-12-03).** This document dates from Phase 0 and is maintained for its design content. Its "Phase" line records when it was written, not the current state of the project. For current status, see [`IMPLEMENTATION_PLAN.md` §10](IMPLEMENTATION_PLAN.md#10-current-state-and-forward-build-sequence-updated-for-methodology_v24).
+
 **Phase:** 0 (§73, §79). **Source of truth:** `docs/ENGINE_SPEC.md`, especially §3.1–3.3 (point-in-time correctness, fact/calculation/interpretation separation, `UNKNOWN` as legitimate output), §9 (evidence provenance), §17–21 (company state and change schema), §67 (core tables), §81 (V2.2 adversarial design addendum), and §82 (V2.4 compressed-core architecture addendum). Consistent with `docs/target_architecture.md`, `docs/security.md`, and `docs/IMPLEMENTATION_PLAN.md`.
 
 **Active methodology:** `methodology_v2.4` (`docs/ENGINE_SPEC.md` §82, approved 2026-09-23), superseding `methodology_v2.2` directly (`methodology_v2.3` was never adopted as an active version). §10 below states this document's `methodology_v2.4` implications; it authorizes no new production schema beyond documenting two already-shipped schemas' own semantics — `portfolio_snapshots`/`positions` (§10.4) and, now implemented, `methodology_versions` (§10.6).

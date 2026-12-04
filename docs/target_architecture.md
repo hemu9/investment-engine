@@ -1,5 +1,7 @@
 # Target Architecture
 
+> **Status note (2026-12-03).** This document dates from Phase 0 and is maintained for its design content. Its "Phase" line records when it was written, not the current state of the project. For current status, see [`IMPLEMENTATION_PLAN.md` §10](IMPLEMENTATION_PLAN.md#10-current-state-and-forward-build-sequence-updated-for-methodology_v24).
+
 **Phase:** 0 (§73, §79). **Source of truth:** `docs/ENGINE_SPEC.md`. Consistent with `docs/IMPLEMENTATION_PLAN.md` (all corrections from `docs/PLAN_REVIEW_PROMPT.md` are carried forward here).
 
 **Active methodology:** `methodology_v2.4` (`docs/ENGINE_SPEC.md` §82, approved 2026-09-23 — `docs/METHOD_CHANGE_RFC_COMPRESSED_CORE_ARCHITECTURE_ADOPTION.md`), superseding `methodology_v2.2` directly (`methodology_v2.3` was never adopted as an active version). §10 below makes the resulting six-domain classification and cross-cutting vocabulary visible in this document; it does not redraw §1's pipeline or replace §3's component table, and it does not authorize implementation of any deferred V2.4 primitive.

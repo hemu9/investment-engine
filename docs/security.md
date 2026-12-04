@@ -1,5 +1,7 @@
 # Security
 
+> **Status note (2026-12-03).** This document dates from Phase 0 and is maintained for its design content. Its "Phase" line records when it was written, not the current state of the project. For current status, see [`IMPLEMENTATION_PLAN.md` §10](IMPLEMENTATION_PLAN.md#10-current-state-and-forward-build-sequence-updated-for-methodology_v24).
+
 **Phase:** 0 (§73, §79), maintained through V2.2 approval. **Source of truth:** `docs/ENGINE_SPEC.md` §16, §81 (hostile-input and evaluation-integrity controls, approved as `methodology_v2.2`), plus safeguards distributed across §1, §41, §65, §70, §77. Consistent with `docs/target_architecture.md` and `docs/open_source_policy.md`.
 
 This document covers, as explicitly requested: prompt injection from external documents, credential/API-key handling, privilege separation, model/tool permissions, and prevention of autonomous trading or methodology modification. It does not specify a physical secrets-management product (e.g., a specific vault vendor) — see §6 for why.

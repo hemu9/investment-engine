@@ -279,7 +279,7 @@ Start here:
 | [`docs/security.md`](docs/security.md) | Prompt injection from external documents, privilege separation, and why nothing can trade. |
 | [`docs/open_source_policy.md`](docs/open_source_policy.md) | How external code is evaluated before it may be used. |
 
-The rest of `docs/` follows a small set of naming conventions:
+[`docs/README.md`](docs/README.md) indexes every document, with a glossary of decision IDs and what each diagnostic needs to reproduce. The rest of `docs/` follows a small set of naming conventions:
 
 | Pattern | What it is |
 |---|---|
