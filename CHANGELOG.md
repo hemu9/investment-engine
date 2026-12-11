@@ -2,6 +2,14 @@
 
 Notable changes, newest first. Versions are 0.x: no stable API is promised, and any release may change one. The status record for what is shipped, partial, shadow-only or not built is [`docs/IMPLEMENTATION_PLAN.md` §10](docs/IMPLEMENTATION_PLAN.md#10-current-state-and-forward-build-sequence-updated-for-methodology_v24).
 
+## [Unreleased]
+
+### Documentation
+
+- The README is rewritten for readers without a finance background. It starts with the problem the engine solves, explains the example's output in plain words, adds a short copy-and-paste quickstart, and lists what works today with a status for each item. The detailed reference material is kept, below a "Reference" heading. The mission questions from `ENGINE_SPEC.md` §0 are paraphrased in plain words, and the specification itself is unchanged.
+- New: [`docs/GUIDE.md`](docs/GUIDE.md), a beginner's guide with a step-by-step walk-through of the example and a plain-language map of the packages, and [`docs/GLOSSARY.md`](docs/GLOSSARY.md), which explains every finance and project term used in the repository.
+- New test, `tests/examples/test_readme_quickstart.py`: it runs the README quickstart and checks that it prints exactly the output shown, and checks the links and section anchors in the README, guide and glossary.
+
 ## [0.1.0] - 2026-12-03
 
 The first tagged version, published as a GitHub pre-release (research preview). It is not on PyPI. Earlier work is in the Git history and in the decision records indexed in [`docs/README.md`](docs/README.md).

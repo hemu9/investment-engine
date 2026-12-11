@@ -5,11 +5,13 @@ Every document in `docs/`, grouped by kind. A test (`tests/docs/test_docs_index.
 ## Start here
 
 1. [`../README.md`](../README.md): what the project is, what works today, and an offline example.
-2. [`ENGINE_SPEC.md`](ENGINE_SPEC.md): the specification and source of truth. Read §0–3 for the mission and principles, §4–7 for the workflows, and §82 for the current architecture.
-3. [`IMPLEMENTATION_PLAN.md` §10](IMPLEMENTATION_PLAN.md#10-current-state-and-forward-build-sequence-updated-for-methodology_v24): the authoritative record of what is shipped, partial, gated or unauthorized.
-4. [`data_model.md`](data_model.md): record categories, the time dimensions, and the two point-in-time query semantics (§2.1).
-5. [`target_architecture.md`](target_architecture.md): components, boundaries, and the split between deterministic code, model calls and human judgment.
-6. [`security.md`](security.md) and [`open_source_policy.md`](open_source_policy.md): hostile input and privilege separation, and how external code is admitted.
+2. [`GUIDE.md`](GUIDE.md): a beginner's guide in plain language, with a walk-through of the example. No finance background needed.
+3. [`GLOSSARY.md`](GLOSSARY.md): every finance and project term, explained in plain English.
+4. [`ENGINE_SPEC.md`](ENGINE_SPEC.md): the specification and source of truth. Read §0–3 for the mission and principles, §4–7 for the workflows, and §82 for the current architecture.
+5. [`IMPLEMENTATION_PLAN.md` §10](IMPLEMENTATION_PLAN.md#10-current-state-and-forward-build-sequence-updated-for-methodology_v24): the authoritative record of what is shipped, partial, gated or unauthorized.
+6. [`data_model.md`](data_model.md): record categories, the time dimensions, and the two point-in-time query semantics (§2.1).
+7. [`target_architecture.md`](target_architecture.md): components, boundaries, and the split between deterministic code, model calls and human judgment.
+8. [`security.md`](security.md) and [`open_source_policy.md`](open_source_policy.md): hostile input and privilege separation, and how external code is admitted.
 
 ## How to read the records
 
@@ -18,6 +20,15 @@ Every document in `docs/`, grouped by kind. A test (`tests/docs/test_docs_index.
 - **Phase 0 documents.** The foundation documents carry a dated status note under their title, because their "Phase" lines record when they were written, not the current state.
 
 ## All documents
+
+### Plain-language introduction (2)
+
+For readers new to the project or to finance. They explain terms and structure; they change no rule.
+
+| Document | About |
+|---|---|
+| [`GUIDE.md`](GUIDE.md) | Beginner's guide: the problem, a walk-through of the example, and how the pieces fit together |
+| [`GLOSSARY.md`](GLOSSARY.md) | Glossary of finance and project terms, in plain English |
 
 ### Specification, plan and foundations (9)
 

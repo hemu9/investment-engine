@@ -2,6 +2,8 @@
 
 Thank you for your interest. This is a small, single-maintainer research project, so a short conversation first saves everyone time. **Open an issue before starting anything larger than a small fix.**
 
+New to the project, or to finance? The [beginner's guide](docs/GUIDE.md) and the [glossary](docs/GLOSSARY.md) explain the ideas and terms in plain English.
+
 ## Setup
 
 Python 3.10 or later; there are no third-party dependencies.
