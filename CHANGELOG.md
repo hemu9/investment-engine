@@ -8,6 +8,7 @@ Notable changes, newest first. Versions are 0.x: no stable API is promised, and 
 
 - The README is rewritten for readers without a finance background. It starts with the problem the engine solves, explains the example's output in plain words, adds a short copy-and-paste quickstart, and lists what works today with a status for each item. The detailed reference material is kept, below a "Reference" heading. The mission questions from `ENGINE_SPEC.md` §0 are paraphrased in plain words, and the specification itself is unchanged.
 - New: [`docs/GUIDE.md`](docs/GUIDE.md), a beginner's guide with a step-by-step walk-through of the example and a plain-language map of the packages, and [`docs/GLOSSARY.md`](docs/GLOSSARY.md), which explains every finance and project term used in the repository.
+- `ENGINE_SPEC.md` §0: in the mission question, the informal "who has meaningful skin in the game" now reads "which parties have a meaningful economic stake of their own in the outcome". This is a wording change requested by the owner; its meaning is unchanged.
 - New test, `tests/examples/test_readme_quickstart.py`: it runs the README quickstart and checks that it prints exactly the output shown, and checks the links and section anchors in the README, guide and glossary.
 
 ## [0.1.0] - 2026-12-03
