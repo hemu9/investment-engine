@@ -76,7 +76,7 @@ An **insider** is someone inside the company, such as an executive or a director
 
 ### Skin in the game
 
-Having your own money or reputation at risk on an outcome, so that you lose if you are wrong. In this project it refers to insiders or strategic investors who have committed money or obligations of their own, in a meaningful amount, because that tells you more than a famous name on a shareholder list. See [external validation](#external-validation).
+An informal phrase for having your own money or reputation at risk on an outcome, so that you lose if you are wrong. The specification's formal wording is "a meaningful economic stake of their own in the outcome" ([`ENGINE_SPEC.md` §0](ENGINE_SPEC.md#0-mission)). In this project it chiefly refers to insiders or strategic investors who have committed money or obligations of their own, in a meaningful amount, because that tells you more than a famous name on a shareholder list. See [external validation](#external-validation).
 
 ### Passive ownership, institutional ownership
 

@@ -195,7 +195,7 @@ The specification ([`docs/ENGINE_SPEC.md` §0](docs/ENGINE_SPEC.md#0-mission)) s
 - **Is the share price wrong?** What does today's price already assume about the future ("how much is priced in"), and why might other investors be mistaken?
 - **What would have to happen** for the idea to turn out right, or wrong?
 - **Does independent evidence back it up?** Is there outside evidence, such as a customer contract or a partner's commitment, that supports the story?
-- **Who has their own money on the line?** Have the people involved (such as company insiders or a strategic investor) committed money or obligations of their own, in a meaningful amount? The specification calls this "skin in the game".
+- **Who has their own money on the line?** Do the people involved (such as company insiders or a strategic investor) have a meaningful economic stake of their own in the outcome, so that they lose if the idea is wrong?
 - **What should we find out next**, and how should new evidence change a decision already made?
 
 The aim is not a clever model. It is a research process that builds up over time and can be checked: dated data, written-down forecasts, recorded decisions, and an honest look back at whether the process actually helped.

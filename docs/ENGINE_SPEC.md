@@ -19,7 +19,7 @@
 
 Build a system that answers:
 
-> **What is materially changing, what is materially mispriced, why might the market be wrong, what would have to happen for us to be right or wrong, how much is already priced in, what independent external evidence validates the thesis, who has meaningful skin in the game, what information should we obtain next, and how should new evidence change an existing decision?**
+> **What is materially changing, what is materially mispriced, why might the market be wrong, what would have to happen for us to be right or wrong, how much is already priced in, what independent external evidence validates the thesis, which parties have a meaningful economic stake of their own in the outcome, what information should we obtain next, and how should new evidence change an existing decision?**
 
 The system should improve because it accumulates:
 
